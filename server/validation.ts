@@ -1,6 +1,13 @@
 import "server-only";
 
-import { isUserRole, type UserRole } from "@/lib/types";
+import {
+  isListingCategory,
+  isListingCondition,
+  isUserRole,
+  type ListingCategory,
+  type ListingCondition,
+  type UserRole,
+} from "@/lib/types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -49,6 +56,79 @@ export function validateDisplayName(name: string): string | null {
 
 export function validateRole(value: string): UserRole | null {
   return isUserRole(value) ? value : null;
+}
+
+function hasDisallowedControls(value: string, allowNewlines: boolean): boolean {
+  return [...value].some((char) => {
+    const code = char.charCodeAt(0);
+    if (code === 9 || code === 10 || code === 13) {
+      return !allowNewlines;
+    }
+    return code < 32 || code === 127;
+  });
+}
+
+function validateBoundedText(
+  value: string,
+  emptyMessage: string,
+  max: number,
+  allowNewlines: boolean,
+): string | null {
+  if (!value) {
+    return emptyMessage;
+  }
+  if (value.length > max) {
+    return `Use ${max} characters or fewer.`;
+  }
+  if (hasDisallowedControls(value, allowNewlines)) {
+    return "Remove control characters.";
+  }
+  return null;
+}
+
+export function validateBusinessName(value: string): string | null {
+  return validateBoundedText(value, "Enter a business name.", 120, false);
+}
+
+export function validateContactInfo(value: string): string | null {
+  return validateBoundedText(value, "Enter contact information.", 200, false);
+}
+
+export function validateApplicationDescription(value: string): string | null {
+  return validateBoundedText(value, "Enter a short description.", 1000, true);
+}
+
+export function validateDecisionReason(value: string): string | null {
+  return validateBoundedText(value, "Enter a reason.", 500, true);
+}
+
+export function validateListingTitle(value: string): string | null {
+  return validateBoundedText(value, "Enter a title.", 120, false);
+}
+
+export function validateListingDescription(value: string): string | null {
+  return validateBoundedText(value, "Enter a description.", 4000, true);
+}
+
+export function validateListingCategory(value: string): ListingCategory | null {
+  return isListingCategory(value) ? value : null;
+}
+
+export function validateListingCondition(value: string): ListingCondition | null {
+  return isListingCondition(value) ? value : null;
+}
+
+export function validateListingIntent(value: string): "draft" | "publish" | "unpublish" | null {
+  if (value === "draft" || value === "publish" || value === "unpublish") {
+    return value;
+  }
+  return null;
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
 }
 
 export function safeNextPath(value: FormDataEntryValue | null): string | null {

@@ -38,11 +38,25 @@ describe("preview routes", { concurrency: false }, () => {
       return;
     }
 
-    for (const path of ["/account", "/admin"]) {
+    for (const path of ["/account", "/admin", "/admin/applications", "/sell", "/sell/apply"]) {
       const response = await fetch(`${base}${path}`, { redirect: "manual" });
       assert.ok(response.status === 307 || response.status === 302, `${path} status ${response.status}`);
       const location = response.headers.get("location") ?? "";
       assert.match(location, /\/login/);
     }
+  });
+
+  test("published listings page is public and keeps the preview notice", async (t) => {
+    if (!base) {
+      t.skip("BASE_URL is not set");
+      return;
+    }
+
+    const response = await fetch(`${base}/listings`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Development preview — simulated data, no real money or prizes/);
+    assert.match(html, /Nothing here has a price/);
+    assert.doesNotMatch(html, /buy now|place a bid|add to cart/i);
   });
 });

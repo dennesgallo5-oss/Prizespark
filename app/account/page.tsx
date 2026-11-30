@@ -25,7 +25,7 @@ async function AccountScreen() {
       <h1 className="text-3xl font-semibold text-paper">Your account</h1>
       <p className="mt-2 text-mist">
         This page shows the access level stored for your account. It does not
-        unlock selling, auctions, or prizes.
+        take payment or award a prize.
       </p>
 
       <section className="mt-8 rounded-3xl border border-white/10 bg-navy-900 p-6">
@@ -42,14 +42,40 @@ async function AccountScreen() {
           </div>
         </dl>
         <p className="mt-4 text-sm leading-6 text-mist">{roleExplanation(profile?.role)}</p>
-        {profile?.role === "admin" ? (
-          <Link
-            href="/admin"
-            className="mt-4 inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
-          >
-            Open the admin page
-          </Link>
-        ) : null}
+        <div className="mt-4 flex flex-col gap-2">
+          {profile?.role === "admin" ? (
+            <>
+              <Link
+                href="/admin"
+                className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+              >
+                Open the admin page
+              </Link>
+              <Link
+                href="/admin/applications"
+                className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+              >
+                Review seller applications
+              </Link>
+            </>
+          ) : null}
+          {profile?.role === "seller" ? (
+            <Link
+              href="/sell"
+              className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+            >
+              Open your listings
+            </Link>
+          ) : null}
+          {profile?.role === "buyer" ? (
+            <Link
+              href="/sell/apply"
+              className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+            >
+              Apply to sell
+            </Link>
+          ) : null}
+        </div>
       </section>
 
       {profile ? (
@@ -76,10 +102,10 @@ function roleExplanation(role: string | undefined): string {
     return "You are an administrator. You can review accounts and change roles. Those changes are written to the activity log.";
   }
   if (role === "seller") {
-    return "Your role is seller. This preview does not include seller tools.";
+    return "You are a seller. You can save drafts and publish listings. You still cannot take payment.";
   }
   if (role === "buyer") {
-    return `${roleLabel("buyer")} is the starting role. An administrator would have to change it. This preview does not include a shop.`;
+    return `${roleLabel("buyer")} is the starting role. Apply to sell if you want an administrator to review a test application.`;
   }
   return "Your role could not be read.";
 }

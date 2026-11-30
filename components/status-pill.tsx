@@ -1,0 +1,31 @@
+const labels: Record<string, string> = {
+  pending: "Pending review",
+  approved: "Approved",
+  rejected: "Rejected",
+  more_info: "More information requested",
+  draft: "Draft",
+  published: "Published",
+};
+
+const styles: Record<string, string> = {
+  pending: "border-orange-400/60 text-orange-300",
+  approved: "border-electric-400/50 text-electric-300",
+  rejected: "border-orange-400/60 text-orange-300",
+  more_info: "border-orange-400/60 text-orange-300",
+  draft: "border-mist-dim/40 text-mist",
+  published: "border-electric-400/50 text-electric-300",
+};
+
+export function StatusPill({ status }: { status: string }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide ${styles[status] ?? "border-white/15 text-mist"}`}
+    >
+      {labels[status] ?? status}
+    </span>
+  );
+}
+
+export function statusLabel(status: string): string {
+  return labels[status] ?? status;
+}

@@ -14,24 +14,24 @@ export default function HomePage() {
             A marketplace foundation, still in development.
           </h1>
           <p className="text-lg leading-8 text-mist">
-            PrizeSpark is being built as a marketplace. This preview only lets
-            you create an account, sign in, and — for an administrator — review
-            who has access and an activity log. Seller tools are not included.
+            PrizeSpark is being built as a marketplace. This preview lets you
+            create an account, browse published listings, and — after an
+            administrator approves you — save and publish item listings.
             Nothing on this site is live or legally approved, and it cannot move
             real money or award real prizes.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/signup"
+              href="/listings"
               className="inline-flex h-11 items-center rounded-full bg-electric-500 px-5 text-sm font-semibold text-navy-950 hover:bg-electric-400"
             >
-              Create account
+              Browse listings
             </Link>
             <Link
-              href="/login"
+              href="/signup"
               className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400"
             >
-              Sign in
+              Create account
             </Link>
           </div>
         </div>
@@ -39,16 +39,16 @@ export default function HomePage() {
 
       <section className="mt-16 grid gap-4 md:grid-cols-3" aria-label="What this preview includes">
         <Card
-          title="Accounts"
-          body="Email and password are the only way to sign in. Your session stays on the server."
+          title="Listings"
+          body="Published listings are visible to everyone. Drafts stay with the seller. There is no price."
         />
         <Card
-          title="Roles"
-          body="New accounts are buyers. Seller and administrator are access levels only. You cannot change your own role."
+          title="Seller applications"
+          body="A buyer can apply. An administrator approves, rejects, or asks for more information before that person can publish."
         />
         <Card
           title="Activity log"
-          body="Sign-ups and role changes are recorded. The log can be read by administrators and cannot be edited or deleted from the app."
+          body="Sign-ups, role changes, application decisions, and listing publish or unpublish are recorded. The log cannot be edited or deleted from the app."
         />
       </section>
     </div>
