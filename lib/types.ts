@@ -157,3 +157,61 @@ export function listingConditionLabel(value: string): string {
 export function isUserRole(value: unknown): value is UserRole {
   return value === "buyer" || value === "seller" || value === "admin";
 }
+
+export const GIVEAWAY_STATUSES = ["draft", "published", "drawn", "cancelled"] as const;
+
+export type GiveawayStatus = (typeof GIVEAWAY_STATUSES)[number];
+
+export const MAX_GIVEAWAY_PHOTOS = MAX_LISTING_PHOTOS;
+export const MAX_GIVEAWAY_PHOTO_BYTES = MAX_LISTING_PHOTO_BYTES;
+
+export type DrawWinnerProof = {
+  place: number;
+  entry_id: string;
+  entry_index: number;
+  display_name: string;
+};
+
+export type DrawProof = {
+  version: string;
+  entry_ids: string[];
+  winners: DrawWinnerProof[];
+};
+
+export type Giveaway = {
+  id: string;
+  host_id: string;
+  title: string;
+  prize_description: string;
+  eligibility_text: string;
+  cancellation_rules: string;
+  starts_at: string;
+  ends_at: string;
+  max_entries: number | null;
+  winner_count: number;
+  selection_method: "random_draw";
+  status: GiveawayStatus;
+  seed_commitment: string | null;
+  revealed_seed: string | null;
+  draw_proof: DrawProof | null;
+  published_at: string | null;
+  drawn_at: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
+  cancelled_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GiveawayPhoto = {
+  id: string;
+  giveaway_id: string;
+  storage_path: string;
+  content_type: string;
+  byte_size: number;
+  created_at: string;
+};
+
+export function isGiveawayStatus(value: unknown): value is GiveawayStatus {
+  return value === "draft" || value === "published" || value === "drawn" || value === "cancelled";
+}

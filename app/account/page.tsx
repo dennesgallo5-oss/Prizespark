@@ -57,6 +57,12 @@ async function AccountScreen() {
               >
                 Review seller applications
               </Link>
+              <Link
+                href="/admin/giveaways"
+                className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+              >
+                View giveaways
+              </Link>
             </>
           ) : null}
           {profile?.role === "seller" ? (
@@ -67,6 +73,20 @@ async function AccountScreen() {
               Open your listings
             </Link>
           ) : null}
+          {profile?.role === "seller" ? (
+            <Link
+              href="/host"
+              className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+            >
+              Open your giveaways
+            </Link>
+          ) : null}
+          <Link
+            href="/entries"
+            className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+          >
+            My entries
+          </Link>
           {profile?.role === "buyer" ? (
             <Link
               href="/sell/apply"
@@ -99,10 +119,10 @@ async function AccountScreen() {
 
 function roleExplanation(role: string | undefined): string {
   if (role === "admin") {
-    return "You are an administrator. You can review accounts and change roles. Those changes are written to the activity log.";
+    return "You are an administrator. You can review seller applications and remove seller status. Those changes are written to the activity log. You cannot pick giveaway winners.";
   }
   if (role === "seller") {
-    return "You are a seller. You can save drafts and publish listings. You still cannot take payment.";
+    return "You are a verified seller. You can publish listings and host sample giveaways. You still cannot take payment or award a real prize.";
   }
   if (role === "buyer") {
     return `${roleLabel("buyer")} is the starting role. Apply to sell if you want an administrator to review a test application.`;

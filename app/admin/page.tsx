@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { RemoveSellerForm } from "@/components/remove-seller-form";
 import { RoleBadge } from "@/components/role-badge";
-import { RoleForm } from "@/components/role-form";
 import { listAuditEvents, listProfiles, readAuditChain } from "@/server/data/admin";
 import { requireRole } from "@/server/auth/session";
 import type { AuditEvent } from "@/lib/types";
@@ -31,21 +31,29 @@ async function AdminScreen() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-semibold text-paper">Admin</h1>
       <p className="mt-2 max-w-3xl text-mist">
-        Change a person&apos;s role, review seller applications, or read the activity
-        log. Role changes and application decisions are recorded. Log rows cannot
-        be edited or deleted.
+        Review seller applications, remove seller status, or read the activity
+        log. A person becomes a seller only when an application is approved.
+        Removing seller status is recorded. Log rows cannot be edited or deleted.
       </p>
-      <Link
-        href="/admin/applications"
-        className="mt-4 inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
-      >
-        Review seller applications
-      </Link>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-4">
+        <Link
+          href="/admin/applications"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          Review seller applications
+        </Link>
+        <Link
+          href="/admin/giveaways"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          View giveaways
+        </Link>
+      </div>
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold text-paper">People</h2>
         <p className="mt-1 text-sm text-mist-dim">
-          Showing up to 200 accounts. Saving a role writes an activity-log entry.
+          Showing up to 200 accounts. Seller access comes from an approved application.
         </p>
         <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
           <table className="min-w-full text-left text-sm">
@@ -54,7 +62,7 @@ async function AdminScreen() {
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">Role</th>
-                <th className="px-4 py-3 font-medium">Change role</th>
+                <th className="px-4 py-3 font-medium">Seller status</th>
               </tr>
             </thead>
             <tbody>
@@ -73,7 +81,11 @@ async function AdminScreen() {
                       <RoleBadge role={profile.role} />
                     </td>
                     <td className="px-4 py-4">
-                      <RoleForm userId={profile.id} role={profile.role} />
+                      {profile.role === "seller" ? (
+                        <RemoveSellerForm userId={profile.id} />
+                      ) : (
+                        <span className="text-sm text-mist-dim">No seller status</span>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -169,6 +181,10 @@ const actionLabels: Record<string, string> = {
   "application.moreinfo": "More information requested",
   "listing.publish": "Listing published",
   "listing.unpublish": "Listing unpublished",
+  "giveaway.publish": "Giveaway published",
+  "giveaway.entry": "Giveaway entry",
+  "giveaway.draw": "Giveaway drawn",
+  "giveaway.cancel": "Giveaway cancelled",
 };
 
 function actionLabel(action: string): string {

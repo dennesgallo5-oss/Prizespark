@@ -125,6 +125,81 @@ export function validateListingIntent(value: string): "draft" | "publish" | "unp
   return null;
 }
 
+export function validatePrizeDescription(value: string): string | null {
+  return validateBoundedText(value, "Enter the prize description.", 4000, true);
+}
+
+export function validateEligibility(value: string): string | null {
+  return validateBoundedText(value, "Enter who can enter.", 2000, true);
+}
+
+export function validateCancellationRules(value: string): string | null {
+  return validateBoundedText(value, "Enter the cancellation rules.", 2000, true);
+}
+
+export function validateGiveawayIntent(value: string): "draft" | "publish" | null {
+  if (value === "draft" || value === "publish") {
+    return value;
+  }
+  return null;
+}
+
+const DATE_TIME_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+export function parseUtcDateTimeLocal(value: string): string | null {
+  const match = DATE_TIME_LOCAL.exec(value);
+  if (!match) {
+    return null;
+  }
+
+  const [, year, month, day, hour, minute] = match;
+  const iso = `${year}-${month}-${day}T${hour}:${minute}:00.000Z`;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() + 1 !== Number(month) ||
+    date.getUTCDate() !== Number(day) ||
+    date.getUTCHours() !== Number(hour) ||
+    date.getUTCMinutes() !== Number(minute)
+  ) {
+    return null;
+  }
+  return iso;
+}
+
+function parseWholeNumber(value: string): number | null {
+  if (!/^[0-9]+$/.test(value)) {
+    return null;
+  }
+  const number = Number(value);
+  if (!Number.isSafeInteger(number)) {
+    return null;
+  }
+  return number;
+}
+
+export function validateWinnerCount(value: string): number | null {
+  const number = parseWholeNumber(value);
+  if (number === null || number < 1 || number > 100) {
+    return null;
+  }
+  return number;
+}
+
+export function validateMaxEntries(value: string, winnerCount: number): number | null | "invalid" {
+  if (!value) {
+    return null;
+  }
+  const number = parseWholeNumber(value);
+  if (number === null || number < 1 || number > 1_000_000 || number < winnerCount) {
+    return "invalid";
+  }
+  return number;
+}
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isUuid(value: string): boolean {

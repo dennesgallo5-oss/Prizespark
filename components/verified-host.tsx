@@ -1,0 +1,22 @@
+export function VerifiedHost({
+  name,
+  verified,
+}: {
+  name: string;
+  verified: boolean;
+}) {
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-mist">
+      <span>
+        Hosted by <span className="font-semibold text-paper">{name}</span>
+      </span>
+      {verified ? (
+        <span className="inline-flex items-center rounded-full border border-electric-400/50 bg-electric-500/10 px-2.5 py-0.5 text-xs font-semibold text-electric-300">
+          Verified host
+        </span>
+      ) : (
+        <span className="text-xs text-mist-dim">This host is not currently a verified seller.</span>
+      )}
+    </p>
+  );
+}

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
-const PROTECTED_PREFIXES = ["/account", "/admin", "/sell"];
+const PROTECTED_PREFIXES = ["/account", "/admin", "/sell", "/host", "/entries"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -32,9 +32,10 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const needsSignIn = PROTECTED_PREFIXES.some(
-    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-  );
+  const needsSignIn =
+    PROTECTED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)) ||
+    path === "/giveaways/new" ||
+    /^\/giveaways\/[^/]+\/edit$/.test(path);
 
   if (!user && needsSignIn) {
     const redirectUrl = request.nextUrl.clone();

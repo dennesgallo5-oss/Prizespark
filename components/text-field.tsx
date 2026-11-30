@@ -12,6 +12,10 @@ export function TextField({
   defaultValue,
   multiline = false,
   rows = 4,
+  required = true,
+  min,
+  max,
+  step,
 }: {
   id: string;
   label: string;
@@ -23,6 +27,10 @@ export function TextField({
   defaultValue?: string;
   multiline?: boolean;
   rows?: number;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  step?: number | string;
 }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
@@ -36,7 +44,7 @@ export function TextField({
           id={id}
           name={name}
           rows={rows}
-          required
+          required={required}
           defaultValue={defaultValue}
           className={`${fieldClass} min-h-28 py-2`}
           aria-invalid={error ? true : undefined}
@@ -48,7 +56,10 @@ export function TextField({
           name={name}
           type={type}
           autoComplete={autoComplete}
-          required
+          required={required}
+          min={min}
+          max={max}
+          step={step}
           defaultValue={defaultValue}
           className={`${fieldClass} h-11`}
           aria-invalid={error ? true : undefined}

@@ -7,7 +7,15 @@ export async function proxy(request: NextRequest) {
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
     const path = request.nextUrl.pathname;
-    if (path.startsWith("/account") || path.startsWith("/admin") || path.startsWith("/sell")) {
+    if (
+      path.startsWith("/account") ||
+      path.startsWith("/admin") ||
+      path.startsWith("/sell") ||
+      path.startsWith("/host") ||
+      path.startsWith("/entries") ||
+      path === "/giveaways/new" ||
+      /^\/giveaways\/[^/]+\/edit$/.test(path)
+    ) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/login";
       redirectUrl.searchParams.set("next", path);

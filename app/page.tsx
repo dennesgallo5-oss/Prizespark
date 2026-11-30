@@ -16,14 +16,20 @@ export default function HomePage() {
           <p className="text-lg leading-8 text-mist">
             PrizeSpark is being built as a marketplace. This preview lets you
             create an account, browse published listings, and — after an
-            administrator approves you — save and publish item listings.
-            Nothing on this site is live or legally approved, and it cannot move
-            real money or award real prizes.
+            administrator approves you — publish listings and host sample
+            giveaways. Nothing on this site is live or legally approved, and it
+            cannot move real money or award real prizes.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/listings"
+              href="/giveaways"
               className="inline-flex h-11 items-center rounded-full bg-electric-500 px-5 text-sm font-semibold text-navy-950 hover:bg-electric-400"
+            >
+              Browse giveaways
+            </Link>
+            <Link
+              href="/listings"
+              className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400"
             >
               Browse listings
             </Link>
@@ -37,18 +43,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mt-16 grid gap-4 md:grid-cols-3" aria-label="What this preview includes">
+      <section className="mt-16 grid gap-4 md:grid-cols-2" aria-label="What this preview includes">
+        <Card
+          title="Giveaways"
+          body="A verified seller can publish a sample giveaway. The rules lock on publish. Entry is free, and the draw can be rechecked from a revealed seed."
+        />
         <Card
           title="Listings"
           body="Published listings are visible to everyone. Drafts stay with the seller. There is no price."
         />
         <Card
           title="Seller applications"
-          body="A buyer can apply. An administrator approves, rejects, or asks for more information before that person can publish."
+          body="A buyer can apply. An administrator approves, rejects, or asks for more information before that person can publish or host."
         />
         <Card
           title="Activity log"
-          body="Sign-ups, role changes, application decisions, and listing publish or unpublish are recorded. The log cannot be edited or deleted from the app."
+          body="Sign-ups, seller decisions, listings, giveaway entries, draws, and cancellations are recorded. The log cannot be edited or deleted from the app."
         />
       </section>
     </div>

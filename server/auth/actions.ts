@@ -5,13 +5,14 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isMissingSupabaseEnv } from "@/lib/supabase/env";
 import type { AuthFormState } from "@/lib/types";
+import { getSessionProfile } from "@/server/auth/session";
 import {
+  isUuid,
   readString,
   safeNextPath,
   validateDisplayName,
   validateEmail,
   validatePassword,
-  validateRole,
 } from "@/server/validation";
 
 const NOT_CONNECTED =
@@ -170,22 +171,37 @@ export async function updateDisplayName(
   return { message: "Name saved." };
 }
 
-export async function changeUserRole(
+export async function removeSellerStatus(
   _state: AuthFormState | undefined,
   formData: FormData,
 ): Promise<AuthFormState> {
   const userId = readString(formData.get("userId"));
-  const role = validateRole(readString(formData.get("role")));
 
-  if (!userId || !role) {
-    return { error: "Choose a person and a valid role." };
+  if (!isUuid(userId)) {
+    return { error: "That person could not be found." };
   }
 
   try {
+    const session = await getSessionProfile();
+    if (!session) {
+      return { error: "Sign in again to update seller status." };
+    }
+    if (session.profile?.role !== "admin") {
+      return { error: "Only an administrator can remove seller status." };
+    }
+
     const supabase = await createClient();
+    const profile = await supabase.from("profiles").select("id, role").eq("id", userId).maybeSingle();
+    if (profile.error || !profile.data) {
+      return { error: "That person no longer has an account." };
+    }
+    if (profile.data.role !== "seller") {
+      return { error: "That account is not a seller." };
+    }
+
     const { error } = await supabase.rpc("set_user_role", {
       target_user_id: userId,
-      new_role: role,
+      new_role: "buyer",
     });
 
     if (error) {
@@ -200,13 +216,17 @@ export async function changeUserRole(
   }
 
   revalidatePath("/admin");
-  return { message: "Role saved. The change is in the activity log." };
+  revalidatePath("/account");
+  return { message: "Seller status removed. The change is in the activity log." };
 }
 
 function friendlyRoleError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes("last admin")) {
     return "That would remove the last administrator. Add another administrator first.";
+  }
+  if (lower.includes("seller application")) {
+    return "A person becomes a seller only when an application is approved.";
   }
   if (lower.includes("only an admin")) {
     return "Only an administrator can change roles.";

@@ -5,6 +5,11 @@ const labels: Record<string, string> = {
   more_info: "More information requested",
   draft: "Draft",
   published: "Published",
+  scheduled: "Not open yet",
+  open: "Open for entries",
+  ended: "Ended",
+  drawn: "Drawn",
+  cancelled: "Cancelled",
 };
 
 const styles: Record<string, string> = {
@@ -14,6 +19,11 @@ const styles: Record<string, string> = {
   more_info: "border-orange-400/60 text-orange-300",
   draft: "border-mist-dim/40 text-mist",
   published: "border-electric-400/50 text-electric-300",
+  scheduled: "border-mist-dim/40 text-mist",
+  open: "border-electric-400/50 text-electric-300",
+  ended: "border-orange-400/60 text-orange-300",
+  drawn: "border-electric-400/50 text-electric-300",
+  cancelled: "border-orange-400/60 text-orange-300",
 };
 
 export function StatusPill({ status }: { status: string }) {
