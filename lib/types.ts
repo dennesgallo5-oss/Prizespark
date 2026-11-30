@@ -41,6 +41,119 @@ export type AuthFormState = {
   };
 };
 
+export type FormState = {
+  error?: string;
+  message?: string;
+  fieldErrors?: Partial<Record<string, string>>;
+};
+
+export const LISTING_CATEGORIES = [
+  { value: "electronics", label: "Electronics" },
+  { value: "home", label: "Home" },
+  { value: "fashion", label: "Fashion" },
+  { value: "sports", label: "Sports" },
+  { value: "collectibles", label: "Collectibles" },
+  { value: "other", label: "Other" },
+] as const;
+
+export const LISTING_CONDITIONS = [
+  { value: "new", label: "New" },
+  { value: "like_new", label: "Like new" },
+  { value: "good", label: "Good" },
+  { value: "fair", label: "Fair" },
+  { value: "poor", label: "Poor" },
+] as const;
+
+export type ListingCategory = (typeof LISTING_CATEGORIES)[number]["value"];
+export type ListingCondition = (typeof LISTING_CONDITIONS)[number]["value"];
+export type ListingStatus = "draft" | "published";
+
+export const MAX_LISTING_PHOTOS = 4;
+export const MAX_LISTING_PHOTO_BYTES = 5 * 1024 * 1024;
+
+export const LISTING_PHOTO_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+] as const;
+
+export type ListingPhotoType = (typeof LISTING_PHOTO_TYPES)[number];
+
+export type Listing = {
+  id: string;
+  seller_id: string;
+  title: string;
+  description: string;
+  category: ListingCategory;
+  condition: ListingCondition;
+  status: ListingStatus;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ListingPhoto = {
+  id: string;
+  listing_id: string;
+  storage_path: string;
+  content_type: string;
+  byte_size: number;
+  created_at: string;
+};
+
+export type ListingPhotoView = {
+  id: string;
+  url: string | null;
+};
+
+export const APPLICATION_STATUSES = [
+  "pending",
+  "approved",
+  "rejected",
+  "more_info",
+] as const;
+
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+export type SellerApplication = {
+  id: string;
+  user_id: string;
+  business_name: string;
+  contact_info: string;
+  description: string;
+  status: ApplicationStatus;
+  decision_reason: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export function isListingCategory(value: unknown): value is ListingCategory {
+  return LISTING_CATEGORIES.some((item) => item.value === value);
+}
+
+export function isListingCondition(value: unknown): value is ListingCondition {
+  return LISTING_CONDITIONS.some((item) => item.value === value);
+}
+
+export function isListingPhotoType(value: unknown): value is ListingPhotoType {
+  return LISTING_PHOTO_TYPES.some((item) => item === value);
+}
+
+export function isApplicationStatus(value: unknown): value is ApplicationStatus {
+  return APPLICATION_STATUSES.some((item) => item === value);
+}
+
+export function listingCategoryLabel(value: string): string {
+  return LISTING_CATEGORIES.find((item) => item.value === value)?.label ?? value;
+}
+
+export function listingConditionLabel(value: string): string {
+  return LISTING_CONDITIONS.find((item) => item.value === value)?.label ?? value;
+}
+
 export function isUserRole(value: unknown): value is UserRole {
   return value === "buyer" || value === "seller" || value === "admin";
 }

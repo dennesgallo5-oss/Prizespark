@@ -82,3 +82,14 @@ export async function requireRole(role: UserRole): Promise<SessionProfile> {
   }
   return session;
 }
+
+export async function requireSeller(): Promise<SessionProfile> {
+  const session = await requireSession();
+  if (session.profile?.role === "seller") {
+    return session;
+  }
+  if (session.profile?.role === "buyer") {
+    redirect("/sell/apply");
+  }
+  redirect("/account");
+}

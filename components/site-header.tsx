@@ -19,7 +19,10 @@ export function SiteHeader() {
 
 function SignedOutLinks() {
   return (
-    <nav className="flex items-center gap-2 text-sm font-semibold" aria-label="Account">
+    <nav className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Account">
+      <Link href="/listings" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        Listings
+      </Link>
       <Link
         href="/login"
         className="rounded-full px-4 py-2 text-mist hover:text-paper"
@@ -43,14 +46,27 @@ async function HeaderLinks() {
     return <SignedOutLinks />;
   }
 
-  const isAdmin = session.profile?.role === "admin";
+  const role = session.profile?.role;
 
   return (
     <nav className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Account">
+      <Link href="/listings" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        Listings
+      </Link>
+      {role === "buyer" ? (
+        <Link href="/sell/apply" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+          Apply to sell
+        </Link>
+      ) : null}
+      {role === "seller" ? (
+        <Link href="/sell" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+          Your listings
+        </Link>
+      ) : null}
       <Link href="/account" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Your account
       </Link>
-      {isAdmin ? (
+      {role === "admin" ? (
         <Link href="/admin" className="rounded-full px-4 py-2 text-mist hover:text-paper">
           Admin
         </Link>

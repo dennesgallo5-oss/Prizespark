@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { RoleBadge } from "@/components/role-badge";
 import { RoleForm } from "@/components/role-form";
 import { listAuditEvents, listProfiles, readAuditChain } from "@/server/data/admin";
@@ -30,9 +31,16 @@ async function AdminScreen() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-semibold text-paper">Admin</h1>
       <p className="mt-2 max-w-3xl text-mist">
-        Change a person&apos;s role, or read the activity log. Role changes are
-        recorded. Log rows cannot be edited or deleted.
+        Change a person&apos;s role, review seller applications, or read the activity
+        log. Role changes and application decisions are recorded. Log rows cannot
+        be edited or deleted.
       </p>
+      <Link
+        href="/admin/applications"
+        className="mt-4 inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+      >
+        Review seller applications
+      </Link>
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold text-paper">People</h2>
@@ -140,7 +148,9 @@ function AuditRow({
   return (
     <tr className="border-t border-white/10 align-top">
       <td className="px-4 py-3 whitespace-nowrap text-mist">{when}</td>
-      <td className="px-4 py-3 text-paper">{event.action}</td>
+      <td className="px-4 py-3 text-paper" title={event.action}>
+        {actionLabel(event.action)}
+      </td>
       <td className="px-4 py-3 text-mist">{actorLabel(event, actorEmail)}</td>
       <td className="px-4 py-3 font-mono text-xs text-mist-dim">{formatJson(event.before_state)}</td>
       <td className="px-4 py-3 font-mono text-xs text-mist-dim">{formatJson(event.after_state)}</td>
@@ -149,6 +159,20 @@ function AuditRow({
       </td>
     </tr>
   );
+}
+
+const actionLabels: Record<string, string> = {
+  "user.signup": "Signed up",
+  "role.change": "Role changed",
+  "application.approve": "Application approved",
+  "application.reject": "Application rejected",
+  "application.moreinfo": "More information requested",
+  "listing.publish": "Listing published",
+  "listing.unpublish": "Listing unpublished",
+};
+
+function actionLabel(action: string): string {
+  return actionLabels[action] ?? action;
 }
 
 function actorLabel(event: AuditEvent, actorEmail?: string): string {

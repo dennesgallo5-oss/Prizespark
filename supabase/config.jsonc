@@ -132,9 +132,11 @@
   },
 
   "storage": {
-    "enabled": false,
+    // Listing photos are stored here. Sellers can write only to their own listing folders.
+    "enabled": true,
     // The maximum file size allowed (e.g. "5MB", "500KB").
-    "file_size_limit": "50MiB",
+    // Listing photos are also capped at 5 MiB on the listing-photos bucket.
+    "file_size_limit": "5MiB",
 
     // Uncomment to configure local storage buckets
     // "buckets": {
