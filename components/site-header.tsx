@@ -20,6 +20,9 @@ export function SiteHeader() {
 function SignedOutLinks() {
   return (
     <nav className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Account">
+      <Link href="/auctions" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        Auctions
+      </Link>
       <Link href="/giveaways" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Giveaways
       </Link>
@@ -53,6 +56,9 @@ async function HeaderLinks() {
 
   return (
     <nav className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Account">
+      <Link href="/auctions" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        Auctions
+      </Link>
       <Link href="/giveaways" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Giveaways
       </Link>
@@ -74,6 +80,9 @@ async function HeaderLinks() {
           Your giveaways
         </Link>
       ) : null}
+      <Link href="/bids" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        My bids
+      </Link>
       <Link href="/entries" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         My entries
       </Link>

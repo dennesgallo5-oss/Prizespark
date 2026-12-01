@@ -15,15 +15,22 @@ export default function HomePage() {
           </h1>
           <p className="text-lg leading-8 text-mist">
             PrizeSpark is being built as a marketplace. This preview lets you
-            create an account, browse published listings, and — after an
-            administrator approves you — publish listings and host sample
-            giveaways. Nothing on this site is live or legally approved, and it
-            cannot move real money or award real prizes.
+            create an account, browse published listings, place a simulated bid
+            in a sample auction, and — after an administrator approves you —
+            publish listings and host sample giveaways. Nothing on this site is
+            live or legally approved, and it cannot move real money or award
+            real prizes.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/giveaways"
+              href="/auctions"
               className="inline-flex h-11 items-center rounded-full bg-electric-500 px-5 text-sm font-semibold text-navy-950 hover:bg-electric-400"
+            >
+              Browse auctions
+            </Link>
+            <Link
+              href="/giveaways"
+              className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400"
             >
               Browse giveaways
             </Link>
@@ -45,12 +52,16 @@ export default function HomePage() {
 
       <section className="mt-16 grid gap-4 md:grid-cols-2" aria-label="What this preview includes">
         <Card
+          title="Auctions"
+          body="A verified seller can start a sample auction on a published listing. Bids are simulated. A hidden reserve can end it with no winner."
+        />
+        <Card
           title="Giveaways"
           body="A verified seller can publish a sample giveaway. The rules lock on publish. Entry is free, and the draw can be rechecked from a revealed seed."
         />
         <Card
           title="Listings"
-          body="Published listings are visible to everyone. Drafts stay with the seller. There is no price."
+          body="Published listings are visible to everyone. A seller can attach a sample auction. Drafts stay private."
         />
         <Card
           title="Seller applications"
@@ -58,7 +69,7 @@ export default function HomePage() {
         />
         <Card
           title="Activity log"
-          body="Sign-ups, seller decisions, listings, giveaway entries, draws, and cancellations are recorded. The log cannot be edited or deleted from the app."
+          body="Sign-ups, seller decisions, listings, bids, auction settlements, giveaway entries, draws, and cancellations are recorded. The log cannot be edited or deleted from the app."
         />
       </section>
     </div>

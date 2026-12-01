@@ -1,5 +1,6 @@
 import "server-only";
 
+import { parseSimulatedMoney } from "@/lib/money";
 import {
   isListingCategory,
   isListingCondition,
@@ -187,6 +188,35 @@ export function validateWinnerCount(value: string): number | null {
     return null;
   }
   return number;
+}
+
+export function validateAuctionMoney(value: string): number | null {
+  return parseSimulatedMoney(value);
+}
+
+export function validateOptionalReserve(value: string, startingBidCents: number): number | null | "invalid" {
+  if (!value) {
+    return null;
+  }
+  const cents = parseSimulatedMoney(value);
+  if (cents === null || cents < startingBidCents) {
+    return "invalid";
+  }
+  return cents;
+}
+
+export function validateAuctionEnd(iso: string | null, now = Date.now()): string | null {
+  if (!iso) {
+    return "Enter an end date and time in UTC.";
+  }
+  const ends = new Date(iso).getTime();
+  if (ends <= now + 2 * 60 * 1000) {
+    return "The end time must be at least 2 minutes from now, in UTC.";
+  }
+  if (ends >= now + 366 * 24 * 60 * 60 * 1000) {
+    return "The end time must be within a year.";
+  }
+  return null;
 }
 
 export function validateMaxEntries(value: string, winnerCount: number): number | null | "invalid" {

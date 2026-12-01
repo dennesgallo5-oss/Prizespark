@@ -2,7 +2,13 @@ import Link from "next/link";
 import { listingCategoryLabel, listingConditionLabel } from "@/lib/types";
 import type { ListingWithPhotos } from "@/server/data/listings";
 
-export function ListingCard({ listing }: { listing: ListingWithPhotos }) {
+export function ListingCard({
+  listing,
+  hasAuction = false,
+}: {
+  listing: ListingWithPhotos;
+  hasAuction?: boolean;
+}) {
   const photo = listing.photos.find((item) => item.url);
 
   return (
@@ -23,6 +29,7 @@ export function ListingCard({ listing }: { listing: ListingWithPhotos }) {
         <h2 className="text-lg font-semibold text-paper">{listing.title}</h2>
         <p className="text-sm text-mist">
           {listingCategoryLabel(listing.category)} · {listingConditionLabel(listing.condition)}
+          {hasAuction ? " · Sample auction" : ""}
         </p>
       </div>
     </Link>

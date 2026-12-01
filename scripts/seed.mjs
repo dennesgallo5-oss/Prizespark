@@ -68,6 +68,61 @@ const sampleListings = [
     status: "draft",
     color: null,
   },
+  {
+    title: "Blue preview headphones",
+    description:
+      "A fake pair of headphones for a finished sample auction where the reserve is not met. It is not for sale.",
+    category: "electronics",
+    condition: "good",
+    status: "published",
+    color: [28, 159, 255],
+  },
+  {
+    title: "White preview kettle",
+    description:
+      "A fake kettle with no auction yet, so a seller can try the auction form. It is not for sale.",
+    category: "home",
+    condition: "new",
+    status: "published",
+    color: [230, 236, 244],
+  },
+];
+
+const sampleAuctions = [
+  {
+    listingTitle: "Navy desk lamp",
+    starting: 1000,
+    increment: 200,
+    reserve: 4000,
+    ended: false,
+    bids: [
+      { who: "ada", amount: 1200 },
+      { who: "riley", amount: 1600 },
+    ],
+  },
+  {
+    listingTitle: "Orange canvas tote",
+    starting: 500,
+    increment: 100,
+    reserve: 1500,
+    ended: true,
+    bids: [
+      { who: "ada", amount: 800 },
+      { who: "riley", amount: 1200 },
+      { who: "ada", amount: 1800 },
+    ],
+  },
+  {
+    listingTitle: "Blue preview headphones",
+    starting: 1000,
+    increment: 500,
+    reserve: 8000,
+    ended: true,
+    bids: [
+      { who: "riley", amount: 2000 },
+      { who: "ada", amount: 3000 },
+    ],
+  },
 ];
 
 const sampleGiveaways = [
@@ -129,6 +184,9 @@ try {
 
   const ada = people.find((person) => person.email === "ada.buyer@example.test");
   const riley = people.find((person) => person.email === "riley.applicant@example.test");
+  for (const sample of sampleAuctions) {
+    await ensureAuction(seller.id, sample, { ada: ada.id, riley: riley.id });
+  }
   for (const sample of sampleGiveaways) {
     const giveawayId = await ensureGiveaway(seller.id, sample);
     await ensureGiveawayPhoto(seller.id, giveawayId, sample.color);
@@ -146,7 +204,9 @@ for (const person of people) {
   const extra = person.application ? ", pending application" : "";
   console.log(`- ${person.email} (${person.role}${extra})`);
 }
-console.log("Ben also has two published sample listings and one draft. They are not for sale.");
+console.log("Ben also has four published sample listings and one draft. They are not for sale.");
+console.log("Three of them have sample auctions: one still open, one settled with the reserve met, and one settled with the reserve not met.");
+console.log("The white kettle has no auction yet. Bids are simulated.");
 console.log("Ben hosts a live sample giveaway and an ended sample giveaway that is ready to draw.");
 console.log("Ada and Riley each have an entry in both. These are not real prizes.");
 
@@ -409,6 +469,73 @@ async function ensureGiveawayEntry(giveawayId, userId, entryAtSql) {
     await db.query("rollback");
     throw error;
   }
+}
+
+async function ensureAuction(sellerId, sample, bidders) {
+  const listing = await db.query(
+    "select id from public.listings where seller_id = $1 and title = $2",
+    [sellerId, sample.listingTitle],
+  );
+  const listingId = listing.rows[0]?.id;
+  if (!listingId) {
+    throw new Error(`Sample listing missing: ${sample.listingTitle}`);
+  }
+
+  const existing = await db.query("select id from public.auctions where listing_id = $1", [listingId]);
+  if (existing.rows[0]) {
+    return existing.rows[0].id;
+  }
+
+  const endsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    await setJwt(sellerId);
+    const created = await db.query(
+      "select public.create_auction($1, $2, $3, $4, $5) as id",
+      [listingId, sample.starting, sample.increment, endsAt, sample.reserve],
+    );
+    const auctionId = created.rows[0].id;
+
+    for (const bid of sample.bids) {
+      await setJwt(bidders[bid.who]);
+      await db.query("select public.place_bid($1, $2)", [auctionId, bid.amount]);
+    }
+
+    if (sample.ended) {
+      await db.query(
+        `update public.bids b
+         set created_at = now() - interval '2 hours' + (s.n * interval '1 minute')
+         from (
+           select id, (row_number() over (order by amount_cents asc) - 1) as n
+           from public.bids
+           where auction_id = $1
+         ) s
+         where b.id = s.id`,
+        [auctionId],
+      );
+      await db.query(
+        "update public.auctions set ends_at = now() - interval '1 hour' where id = $1",
+        [auctionId],
+      );
+      await setJwt(sellerId);
+      await db.query("select public.settle_auction($1)", [auctionId]);
+    }
+
+    await db.query("commit");
+    return auctionId;
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function setJwt(userId) {
+  await db.query("select set_config('request.jwt.claim.sub', $1, true)", [userId]);
+  await db.query("select set_config('request.jwt.claims', $1, true)", [
+    JSON.stringify({ sub: userId, role: "authenticated" }),
+  ]);
 }
 
 async function assignRole(userId, person) {

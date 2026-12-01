@@ -215,3 +215,49 @@ export type GiveawayPhoto = {
 export function isGiveawayStatus(value: unknown): value is GiveawayStatus {
   return value === "draft" || value === "published" || value === "drawn" || value === "cancelled";
 }
+
+export const MAX_AUCTION_CENTS = 100_000_000;
+
+export const AUCTION_STATUSES = ["open", "settled"] as const;
+export const AUCTION_OUTCOMES = ["won", "reserve_not_met", "no_bids"] as const;
+
+export type AuctionStatus = (typeof AUCTION_STATUSES)[number];
+export type AuctionOutcome = (typeof AUCTION_OUTCOMES)[number];
+
+export type Auction = {
+  id: string;
+  listing_id: string;
+  seller_id: string;
+  listing_title: string;
+  starting_bid_cents: number;
+  min_increment_cents: number;
+  ends_at: string;
+  has_reserve: boolean;
+  reserve_met: boolean;
+  status: AuctionStatus;
+  outcome: AuctionOutcome | null;
+  high_bid_cents: number | null;
+  high_bidder_id: string | null;
+  bid_count: number;
+  terms_locked: boolean;
+  winning_bid_id: string | null;
+  winner_id: string | null;
+  winner_name: string | null;
+  settled_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Bid = {
+  id: string;
+  auction_id: string;
+  bidder_id: string;
+  bidder_name: string;
+  amount_cents: number;
+  created_at: string;
+};
+
+export type AuctionSeller = {
+  displayName: string;
+  verified: boolean;
+};

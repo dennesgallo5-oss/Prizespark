@@ -10,6 +10,11 @@ const labels: Record<string, string> = {
   ended: "Ended",
   drawn: "Drawn",
   cancelled: "Cancelled",
+  bidding: "Bidding open",
+  awaiting_settlement: "Ended",
+  won: "Won (simulated)",
+  reserve_not_met: "Reserve not met",
+  no_bids: "No bids",
 };
 
 const styles: Record<string, string> = {
@@ -24,6 +29,11 @@ const styles: Record<string, string> = {
   ended: "border-orange-400/60 text-orange-300",
   drawn: "border-electric-400/50 text-electric-300",
   cancelled: "border-orange-400/60 text-orange-300",
+  bidding: "border-electric-400/50 text-electric-300",
+  awaiting_settlement: "border-orange-400/60 text-orange-300",
+  won: "border-electric-400/50 text-electric-300",
+  reserve_not_met: "border-orange-400/60 text-orange-300",
+  no_bids: "border-mist-dim/40 text-mist",
 };
 
 export function StatusPill({ status }: { status: string }) {

@@ -47,6 +47,8 @@ describe("preview routes", { concurrency: false }, () => {
       "/sell/apply",
       "/host",
       "/entries",
+      "/bids",
+      "/admin/auctions",
       "/giveaways/new",
     ]) {
       const response = await fetch(`${base}${path}`, { redirect: "manual" });
@@ -68,6 +70,21 @@ describe("preview routes", { concurrency: false }, () => {
     assert.match(html, /Development preview — simulated data, no real money or prizes/);
     assert.match(html, /Nothing here has a price/);
     assert.doesNotMatch(html, /buy now|place a bid|add to cart/i);
+  });
+
+  test("auctions page is public and says bids are simulated", async (t) => {
+    if (!base) {
+      t.skip("BASE_URL is not set");
+      return;
+    }
+
+    const response = await fetch(`${base}/auctions`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Development preview — simulated data, no real money or prizes/);
+    assert.match(html, /simulated bids/i);
+    assert.match(html, /not a legally approved auction/);
+    assert.doesNotMatch(html, /you have won real|pay now|reserve amount is/i);
   });
 
   test("giveaways page is public and says there are no real prizes", async (t) => {

@@ -2,8 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusPill } from "@/components/status-pill";
+import { auctionPhase, reserveLabel } from "@/lib/auction";
+import { formatSimulatedMoney } from "@/lib/money";
 import { listingCategoryLabel, listingConditionLabel } from "@/lib/types";
 import { requireSeller } from "@/server/auth/session";
+import { listOwnReserves, listSellerAuctions } from "@/server/data/auctions";
 import { listOwnListings } from "@/server/data/listings";
 
 export const metadata = {
@@ -20,7 +23,12 @@ export default function SellerDashboardPage() {
 
 async function SellerDashboard() {
   const session = await requireSeller();
-  const listings = await listOwnListings(session.userId);
+  const [listings, auctions, reserves] = await Promise.all([
+    listOwnListings(session.userId),
+    listSellerAuctions(session.userId),
+    listOwnReserves(),
+  ]);
+  const auctionByListing = new Map(auctions.map((auction) => [auction.listing_id, auction]));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -28,8 +36,8 @@ async function SellerDashboard() {
         <div>
           <h1 className="text-3xl font-semibold text-paper">Your listings</h1>
           <p className="mt-2 max-w-3xl text-mist">
-            Save a draft, publish it, or take it down. Prices, auctions, and campaigns
-            are not part of this preview.
+            Save a draft, publish it, or turn a published listing into a sample auction.
+            Bids are simulated. There is still no real payment.
           </p>
         </div>
         <Link
@@ -72,6 +80,14 @@ async function SellerDashboard() {
                       Edit
                     </Link>
                     {listing.status === "published" ? (
+                      <Link
+                        href={`/sell/listings/${listing.id}/auction`}
+                        className="text-electric-300 hover:text-electric-400"
+                      >
+                        {auctionByListing.has(listing.id) ? "View auction" : "Auction this listing"}
+                      </Link>
+                    ) : null}
+                    {listing.status === "published" ? (
                       <Link href={`/listings/${listing.id}`} className="text-electric-300 hover:text-electric-400">
                         View public page
                       </Link>
@@ -83,6 +99,60 @@ async function SellerDashboard() {
           })}
         </ul>
       )}
+
+      <section className="mt-12">
+        <h2 className="text-xl font-semibold text-paper">Your auctions</h2>
+        <p className="mt-1 max-w-3xl text-sm text-mist">
+          One auction per published listing. Your reserve amount is in this table. Buyers do not see it. It locks after the first bid.
+        </p>
+        {auctions.length === 0 ? (
+          <p className="mt-4 rounded-2xl border border-white/10 bg-navy-900 px-6 py-8 text-mist">
+            You have no auctions yet.
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-navy-900 text-mist-dim">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Listing</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">High bid</th>
+                  <th className="px-4 py-3 font-medium">Reserve</th>
+                  <th className="px-4 py-3 font-medium">Your reserve</th>
+                </tr>
+              </thead>
+              <tbody>
+                {auctions.map((auction) => (
+                  <tr key={auction.id} className="border-t border-white/10">
+                    <td className="px-4 py-4">
+                      <Link
+                        href={`/auctions/${auction.id}`}
+                        className="font-semibold text-electric-300 hover:text-electric-400"
+                      >
+                        {auction.listing_title}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-4">
+                      <StatusPill status={auctionPhase(auction)} />
+                    </td>
+                    <td className="px-4 py-4 text-mist">
+                      {auction.high_bid_cents === null
+                        ? "No bids"
+                        : formatSimulatedMoney(auction.high_bid_cents)}
+                    </td>
+                    <td className="px-4 py-4 text-mist">{reserveLabel(auction)}</td>
+                    <td className="px-4 py-4 text-paper">
+                      {reserves.has(auction.id)
+                        ? formatSimulatedMoney(reserves.get(auction.id) ?? 0)
+                        : "None"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
