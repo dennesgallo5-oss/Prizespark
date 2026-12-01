@@ -91,6 +91,26 @@ export function validateBusinessName(value: string): string | null {
   return validateBoundedText(value, "Enter a business name.", 120, false);
 }
 
+export function validateCompanyName(value: string): string | null {
+  return validateBoundedText(value, "Enter a company name.", 120, false);
+}
+
+const WEBSITE_PATTERN =
+  /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}(\/[a-z0-9._~:/?#\[\]@!$&'()*+,;=%-]*)?$/i;
+
+export function validateWebsite(value: string): string | null {
+  if (!value) {
+    return "Enter a website.";
+  }
+  if (value.length > 200) {
+    return "Use 200 characters or fewer.";
+  }
+  if (!WEBSITE_PATTERN.test(value)) {
+    return "Enter a full https website, such as https://brand.example.test.";
+  }
+  return null;
+}
+
 export function validateContactInfo(value: string): string | null {
   return validateBoundedText(value, "Enter contact information.", 200, false);
 }

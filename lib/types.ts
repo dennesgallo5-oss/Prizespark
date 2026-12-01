@@ -1,4 +1,4 @@
-export const ROLES = ["buyer", "seller", "admin"] as const;
+export const ROLES = ["buyer", "seller", "admin", "brand"] as const;
 
 export type UserRole = (typeof ROLES)[number];
 
@@ -155,7 +155,7 @@ export function listingConditionLabel(value: string): string {
 }
 
 export function isUserRole(value: unknown): value is UserRole {
-  return value === "buyer" || value === "seller" || value === "admin";
+  return typeof value === "string" && (ROLES as readonly string[]).includes(value);
 }
 
 export const GIVEAWAY_STATUSES = ["draft", "published", "drawn", "cancelled"] as const;
@@ -181,6 +181,7 @@ export type DrawProof = {
 export type Giveaway = {
   id: string;
   host_id: string;
+  sponsor_brand_id: string | null;
   title: string;
   prize_description: string;
   eligibility_text: string;
@@ -259,5 +260,44 @@ export type Bid = {
 
 export type AuctionSeller = {
   displayName: string;
+  verified: boolean;
+};
+
+export type BrandStatus = "verified" | "removed";
+
+export type Brand = {
+  id: string;
+  user_id: string;
+  application_id: string;
+  company_name: string;
+  website: string;
+  logo_path: string;
+  logo_content_type: string;
+  status: BrandStatus;
+  created_at: string;
+  updated_at: string;
+  removed_at: string | null;
+};
+
+export type BrandApplication = {
+  id: string;
+  user_id: string;
+  company_name: string;
+  website: string;
+  logo_path: string | null;
+  logo_content_type: string | null;
+  logo_byte_size: number | null;
+  status: ApplicationStatus;
+  decision_reason: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BrandSponsorView = {
+  id: string;
+  companyName: string;
+  logoUrl: string | null;
   verified: boolean;
 };

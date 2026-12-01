@@ -58,6 +58,18 @@ async function AccountScreen() {
                 Review seller applications
               </Link>
               <Link
+                href="/admin/applications?tab=brands"
+                className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+              >
+                Review brand applications
+              </Link>
+              <Link
+                href="/admin/brands"
+                className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+              >
+                View brands
+              </Link>
+              <Link
                 href="/admin/auctions"
                 className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
               >
@@ -79,12 +91,20 @@ async function AccountScreen() {
               Open your listings
             </Link>
           ) : null}
-          {profile?.role === "seller" ? (
+          {profile?.role === "seller" || profile?.role === "brand" ? (
             <Link
               href="/host"
               className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
             >
               Open your giveaways
+            </Link>
+          ) : null}
+          {profile?.role === "brand" ? (
+            <Link
+              href="/brand"
+              className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+            >
+              Open your brand page
             </Link>
           ) : null}
           <Link
@@ -105,6 +125,14 @@ async function AccountScreen() {
               className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
             >
               Apply to sell
+            </Link>
+          ) : null}
+          {profile?.role === "buyer" ? (
+            <Link
+              href="/brand/apply"
+              className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+            >
+              Apply as a brand
             </Link>
           ) : null}
         </div>
@@ -131,13 +159,16 @@ async function AccountScreen() {
 
 function roleExplanation(role: string | undefined): string {
   if (role === "admin") {
-    return "You are an administrator. You can review seller applications and remove seller status. Those changes are written to the activity log. You cannot pick giveaway winners or auction winners.";
+    return "You are an administrator. You can review seller and brand applications, and remove seller or brand status. Those changes are written to the activity log. You cannot pick giveaway winners or auction winners.";
   }
   if (role === "seller") {
     return "You are a verified seller. You can publish listings, start sample auctions, and host sample giveaways. You still cannot take payment or award a real prize.";
   }
+  if (role === "brand") {
+    return "You are a verified brand. You can host sponsored giveaways. The Sponsored by label uses your company name and logo, and you cannot remove it. You still cannot take payment or award a real prize.";
+  }
   if (role === "buyer") {
-    return `${roleLabel("buyer")} is the starting role. Apply to sell if you want an administrator to review a test application.`;
+    return `${roleLabel("buyer")} is the starting role. Apply to sell, or apply as a brand, if you want an administrator to review a test application. One account cannot be both.`;
   }
   return "Your role could not be read.";
 }

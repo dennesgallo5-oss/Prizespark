@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { RemoveBrandForm } from "@/components/remove-brand-form";
 import { RemoveSellerForm } from "@/components/remove-seller-form";
 import { RoleBadge } from "@/components/role-badge";
 import { listAuditEvents, listProfiles, readAuditChain } from "@/server/data/admin";
@@ -31,9 +32,10 @@ async function AdminScreen() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-semibold text-paper">Admin</h1>
       <p className="mt-2 max-w-3xl text-mist">
-        Review seller applications, remove seller status, or read the activity
-        log. A person becomes a seller only when an application is approved.
-        Removing seller status is recorded. Log rows cannot be edited or deleted.
+        Review seller and brand applications, remove seller or brand status, or read
+        the activity log. A person becomes a seller or a brand only when that
+        application is approved. Removing that status is recorded. Log rows cannot
+        be edited or deleted.
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-4">
         <Link
@@ -41,6 +43,18 @@ async function AdminScreen() {
           className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
         >
           Review seller applications
+        </Link>
+        <Link
+          href="/admin/applications?tab=brands"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          Review brand applications
+        </Link>
+        <Link
+          href="/admin/brands"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          View brands
         </Link>
         <Link
           href="/admin/auctions"
@@ -69,12 +83,13 @@ async function AdminScreen() {
                 <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium">Seller status</th>
+                <th className="px-4 py-3 font-medium">Brand status</th>
               </tr>
             </thead>
             <tbody>
               {profiles.length === 0 ? (
                 <tr>
-                  <td className="px-4 py-6 text-mist" colSpan={4}>
+                  <td className="px-4 py-6 text-mist" colSpan={5}>
                     No accounts yet.
                   </td>
                 </tr>
@@ -91,6 +106,13 @@ async function AdminScreen() {
                         <RemoveSellerForm userId={profile.id} />
                       ) : (
                         <span className="text-sm text-mist-dim">No seller status</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-4">
+                      {profile.role === "brand" ? (
+                        <RemoveBrandForm userId={profile.id} />
+                      ) : (
+                        <span className="text-sm text-mist-dim">No brand status</span>
                       )}
                     </td>
                   </tr>
@@ -194,6 +216,12 @@ const actionLabels: Record<string, string> = {
   "auction.create": "Auction started",
   "auction.bid": "Auction bid",
   "auction.settle": "Auction settled",
+  "brand.application.submit": "Brand application submitted",
+  "brand.application.approve": "Brand application approved",
+  "brand.application.reject": "Brand application rejected",
+  "brand.application.moreinfo": "Brand application needs more information",
+  "brand.remove": "Brand status removed",
+  "giveaway.create": "Sponsored giveaway created",
 };
 
 function actionLabel(action: string): string {

@@ -4,12 +4,14 @@ const labels: Record<UserRole, string> = {
   buyer: "Buyer",
   seller: "Seller",
   admin: "Administrator",
+  brand: "Brand",
 };
 
 const styles: Record<UserRole, string> = {
   buyer: "border-mist-dim/40 text-mist",
   seller: "border-electric-400/50 text-electric-300",
   admin: "border-orange-400/60 text-orange-300",
+  brand: "border-orange-400/60 text-orange-300",
 };
 
 export function RoleBadge({ role }: { role: UserRole }) {
