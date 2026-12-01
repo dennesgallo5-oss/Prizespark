@@ -38,7 +38,17 @@ describe("preview routes", { concurrency: false }, () => {
       return;
     }
 
-    for (const path of ["/account", "/admin", "/admin/applications", "/sell", "/sell/apply"]) {
+    for (const path of [
+      "/account",
+      "/admin",
+      "/admin/applications",
+      "/admin/giveaways",
+      "/sell",
+      "/sell/apply",
+      "/host",
+      "/entries",
+      "/giveaways/new",
+    ]) {
       const response = await fetch(`${base}${path}`, { redirect: "manual" });
       assert.ok(response.status === 307 || response.status === 302, `${path} status ${response.status}`);
       const location = response.headers.get("location") ?? "";
@@ -58,5 +68,20 @@ describe("preview routes", { concurrency: false }, () => {
     assert.match(html, /Development preview — simulated data, no real money or prizes/);
     assert.match(html, /Nothing here has a price/);
     assert.doesNotMatch(html, /buy now|place a bid|add to cart/i);
+  });
+
+  test("giveaways page is public and says there are no real prizes", async (t) => {
+    if (!base) {
+      t.skip("BASE_URL is not set");
+      return;
+    }
+
+    const response = await fetch(`${base}/giveaways`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Development preview — simulated data, no real money or prizes/);
+    assert.match(html, /no real prizes/);
+    assert.match(html, /not a legally approved promotion/);
+    assert.doesNotMatch(html, /you have won|claim your prize|prizes available now/i);
   });
 });

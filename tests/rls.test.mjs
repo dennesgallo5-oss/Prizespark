@@ -136,28 +136,39 @@ describe("row level security and audit log", { concurrency: false }, () => {
     assert.ok(insert.error);
   });
 
-  test("an admin can list people, change a role, and read the log", async () => {
+  test("an admin can list people, remove seller status, and read the log", async () => {
     const people = await admin.from("profiles").select("id, role");
     assert.equal(people.error, null);
     assert.ok(people.data.length >= 4);
 
-    const change = await admin.rpc("set_user_role", {
-      target_user_id: ids.other,
+    const demote = await admin.rpc("set_user_role", {
+      target_user_id: ids.seller,
+      new_role: "buyer",
+    });
+    assert.equal(demote.error, null);
+
+    const role = await db.query("select role from public.profiles where id = $1", [ids.seller]);
+    assert.equal(role.rows[0].role, "buyer");
+
+    const grant = await admin.rpc("set_user_role", {
+      target_user_id: ids.seller,
       new_role: "seller",
     });
-    assert.equal(change.error, null);
+    assert.ok(grant.error);
+    assert.match(grant.error.message, /seller application/i);
 
-    const role = await db.query("select role from public.profiles where id = $1", [ids.other]);
-    assert.equal(role.rows[0].role, "seller");
+    const stillBuyer = await db.query("select role from public.profiles where id = $1", [ids.seller]);
+    assert.equal(stillBuyer.rows[0].role, "buyer");
 
     const audit = await admin
       .from("audit_events")
       .select("action, actor_id, after_state")
-      .eq("entity_id", ids.other)
+      .eq("entity_id", ids.seller)
       .eq("action", "role.change");
     assert.equal(audit.error, null);
-    assert.ok(audit.data.length >= 1);
-    assert.equal(audit.data.some((row) => row.actor_id === ids.admin), true);
+    assert.ok(audit.data.some((row) => row.actor_id === ids.admin && row.after_state?.role === "buyer"));
+
+    await bootstrapRole(db, ids.seller, "seller");
 
     const chain = await admin.rpc("verify_audit_chain");
     assert.equal(chain.error, null);

@@ -70,6 +70,37 @@ const sampleListings = [
   },
 ];
 
+const sampleGiveaways = [
+  {
+    title: "Navy mug preview draw",
+    prizeDescription:
+      "A fake navy mug for the local preview. It is not a real prize and cannot be claimed.",
+    eligibility: "Any preview account except the host. This is not a real promotion.",
+    cancellationRules:
+      "The host may cancel before the draw if this sample is withdrawn. No real prize is offered, and entries stay on record.",
+    starts: "now() - interval '1 day'",
+    ends: "now() + interval '7 days'",
+    entryAt: "now() - interval '1 hour'",
+    maxEntries: 50,
+    winnerCount: 1,
+    color: [20, 48, 86],
+  },
+  {
+    title: "Orange notebook preview draw",
+    prizeDescription:
+      "A fake orange notebook for the local preview. The draw has not run yet. It is not a real prize.",
+    eligibility: "Any preview account except the host. This is not a real promotion.",
+    cancellationRules:
+      "The host may cancel before the draw if this sample is withdrawn. No real prize is offered, and entries stay on record.",
+    starts: "now() - interval '7 days'",
+    ends: "now() - interval '1 hour'",
+    entryAt: "now() - interval '2 days'",
+    maxEntries: 20,
+    winnerCount: 1,
+    color: [255, 110, 26],
+  },
+];
+
 const admin = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
@@ -95,6 +126,16 @@ try {
       await ensurePhoto(seller.id, listingId, sample.color);
     }
   }
+
+  const ada = people.find((person) => person.email === "ada.buyer@example.test");
+  const riley = people.find((person) => person.email === "riley.applicant@example.test");
+  for (const sample of sampleGiveaways) {
+    const giveawayId = await ensureGiveaway(seller.id, sample);
+    await ensureGiveawayPhoto(seller.id, giveawayId, sample.color);
+    await publishGiveaway(giveawayId);
+    await ensureGiveawayEntry(giveawayId, ada.id, sample.entryAt);
+    await ensureGiveawayEntry(giveawayId, riley.id, sample.entryAt);
+  }
 } finally {
   await db.end();
 }
@@ -106,6 +147,8 @@ for (const person of people) {
   console.log(`- ${person.email} (${person.role}${extra})`);
 }
 console.log("Ben also has two published sample listings and one draft. They are not for sale.");
+console.log("Ben hosts a live sample giveaway and an ended sample giveaway that is ready to draw.");
+console.log("Ada and Riley each have an entry in both. These are not real prizes.");
 
 async function ensureUser(person) {
   const existing = await db.query("select id from auth.users where email = $1", [person.email]);
@@ -250,6 +293,122 @@ function pngChunk(type, data) {
   const checksum = Buffer.alloc(4);
   checksum.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])) >>> 0);
   return Buffer.concat([length, typeBuffer, data, checksum]);
+}
+
+async function ensureGiveaway(hostId, sample) {
+  const existing = await db.query(
+    "select id from public.giveaways where host_id = $1 and title = $2",
+    [hostId, sample.title],
+  );
+  if (existing.rows[0]) {
+    return existing.rows[0].id;
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    const inserted = await db.query(
+      `insert into public.giveaways (
+         host_id, title, prize_description, eligibility_text, cancellation_rules,
+         starts_at, ends_at, max_entries, winner_count
+       )
+       values ($1, $2, $3, $4, $5, ${sample.starts}, ${sample.ends}, $6, $7)
+       returning id`,
+      [
+        hostId,
+        sample.title,
+        sample.prizeDescription,
+        sample.eligibility,
+        sample.cancellationRules,
+        sample.maxEntries,
+        sample.winnerCount,
+      ],
+    );
+    await db.query("commit");
+    return inserted.rows[0].id;
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function ensureGiveawayPhoto(hostId, giveawayId, color) {
+  const existing = await db.query(
+    "select id from public.giveaway_photos where giveaway_id = $1",
+    [giveawayId],
+  );
+  if (existing.rows[0]) {
+    return;
+  }
+
+  const status = await db.query("select status from public.giveaways where id = $1", [giveawayId]);
+  if (status.rows[0]?.status !== "draft") {
+    return;
+  }
+
+  const path = `${hostId}/${giveawayId}/${randomUUID()}.png`;
+  const body = solidPng(64, 48, color[0], color[1], color[2]);
+  const uploaded = await admin.storage.from("giveaway-photos").upload(path, body, {
+    contentType: "image/png",
+    upsert: false,
+  });
+  if (uploaded.error) {
+    throw new Error(`Could not store a sample prize photo: ${uploaded.error.message}`);
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    await db.query(
+      `insert into public.giveaway_photos (giveaway_id, storage_path, content_type, byte_size)
+       values ($1, $2, 'image/png', $3)`,
+      [giveawayId, path, body.length],
+    );
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function publishGiveaway(giveawayId) {
+  const status = await db.query("select status from public.giveaways where id = $1", [giveawayId]);
+  if (status.rows[0]?.status !== "draft") {
+    return;
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    await db.query("select public.publish_giveaway($1)", [giveawayId]);
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function ensureGiveawayEntry(giveawayId, userId, entryAtSql) {
+  const existing = await db.query(
+    "select id from public.giveaway_entries where giveaway_id = $1 and user_id = $2",
+    [giveawayId, userId],
+  );
+  if (existing.rows[0]) {
+    return;
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    await db.query(
+      `select public.seed_giveaway_entry($1, $2, ${entryAtSql})`,
+      [giveawayId, userId],
+    );
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
 }
 
 async function assignRole(userId, person) {
