@@ -1,6 +1,6 @@
 # PrizeSpark — development preview
 
-PrizeSpark is being built as a marketplace where sellers and brands will eventually list products, run auctions, and run promotions. **This repository is a development preview.** It does not sell anything, run an auction, give a prize, take a payment, or create a cryptocurrency.
+PrizeSpark is being built as a marketplace where sellers and brands will eventually list products, run auctions, and run promotions. **This repository is a development preview.** It does not sell anything, take a payment, give a prize, or create a cryptocurrency. The auctions in this preview use simulated bids only.
 
 The orange bar on every page says the same thing: simulated data, no real money or prizes.
 
@@ -9,21 +9,21 @@ The orange bar on every page says the same thing: simulated data, no real money 
 - Create an account with an email and a password
 - Sign in and sign out
 - Browse published listings and published giveaways without an account
-- As a buyer: apply to sell, see the status, and update the application when an administrator asks for more information. Enter a published giveaway once, for free, while it is open
-- As an administrator: review applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller, and the decision is written to the activity log. You can also remove seller status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries
-- As a seller: create a listing, save it as a draft, add photos, publish it, and take it down again. You can also host a sample giveaway: save a draft, add prize photos, and publish it. Publishing locks the rules
+- As a buyer: apply to sell, see the status, and update the application when an administrator asks for more information. Enter a published giveaway once, for free, while it is open. Place a simulated bid on an auction that is still open
+- As an administrator: review applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller, and the decision is written to the activity log. You can also remove seller status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner
+- As a seller: create a listing, save it as a draft, add photos, publish it, and take it down again. You can turn one of your published listings into a sample auction. You can also host a sample giveaway: save a draft, add prize photos, and publish it. Publishing a giveaway locks the rules. An auction’s terms lock when the first bid is placed
 
 A person cannot change their own role. The database rejects that, even if someone tampers with the page. The only way to become a seller in the app is an approved application. An administrator can still set someone back to buyer, and that change is written to the activity log in the same step. Publishing a listing or a giveaway is rejected by the database unless the account’s role is seller.
 
-The activity log records sign-ups, role changes, application decisions, listing publish or unpublish, giveaway publish, entries, draws, and cancellations. Rows can be added. They cannot be edited or deleted, including by an administrator. Each row stores a fingerprint of the previous row (a hash chain) so a quiet edit can be spotted. The admin page says whether that chain is intact.
+The activity log records sign-ups, role changes, application decisions, listing publish or unpublish, auction bids, auction settlements, giveaway publish, entries, draws, and cancellations. Rows can be added. They cannot be edited or deleted, including by an administrator. Each row stores a fingerprint of the previous row (a hash chain) so a quiet edit can be spotted. The admin page says whether that chain is intact.
 
-Listings have a title, description, category, condition, and photos. They do not have a price. Giveaways have a prize description, photos, start and end times, eligibility, an optional entry limit, a winner count, and cancellation rules. Entry is free. There is no payment.
+Listings have a title, description, category, condition, and photos. They do not have a price. A sample auction can be attached to a published listing. Its bids are simulated dollars. Giveaways have a prize description, photos, start and end times, eligibility, an optional entry limit, a winner count, and cancellation rules. Entry is free. There is no payment.
 
 ## What is not built
 
 These later ideas are **not** in this preview, and the site does not claim they are live or legally approved:
 
-- Auctions
+- A real auction or a real payment. The auctions in this preview use simulated bids, mark a winner only, and do not charge a commission
 - A real prize promotion. The giveaways in this preview use fake prizes and say so on the page
 - A Spark (SPK) wallet or any token. A planning note mentions Polygon and a maximum of 10,000,000,000 SPK. That token does not exist here.
 - Admin settings for a seller commission
@@ -35,13 +35,13 @@ These later ideas are **not** in this preview, and the site does not claim they 
 
 These checks were run on a local Supabase stack (Postgres, Auth, Storage, and the API) and the Next.js production build. All of them passed:
 
-- **39 automated tests, 0 failures.** They cover the earlier sign-in, role, application, and listing checks, and the giveaway checks: only a verified seller can publish; published rules cannot be changed by the host, an administrator, or the database owner; one entry per account; no entry before the start, after the end, or over the limit; the host cannot enter; the secret seed is not readable by a visitor, a buyer, the host, an administrator, or the service key before the draw; the draw runs only after the end and only once; recomputing from the revealed seed and the entry list produces the same winners; an administrator cannot change winners or entries; a cancellation stores a reason and keeps the entries; the activity-log chain stays intact; and the old “change role” control is gone. The same run includes the public page checks.
+- **54 automated tests, 0 failures.** They cover the earlier sign-in, role, application, listing, and giveaway checks, and the auction checks: a low bid is rejected; a bid after the end time is rejected; a seller cannot bid on their own auction; the starting bid, minimum raise, end time, and reserve cannot change after the first bid; the reserve amount is not readable by a visitor, another buyer, another seller, an administrator, or the service key; two bids at the same next amount cannot both be accepted; settlement runs only after the end and only once; a reserve that is not met leaves no winner; the highest bid wins when the reserve is met; an administrator cannot change bids or winners; and the activity-log chain stays intact. The same run includes the public page checks.
 - **Lint** (`npm run lint`) passed.
 - **Typecheck** (`npm run typecheck`) passed.
 - **Production build** (`npm run build`) passed.
-- **In the browser**, against the running production site and the fake local accounts: the home page shows the orange preview notice, the logo, and the giveaways section, and it still says nothing on the site is live or legally approved. The giveaways page, at a 390-pixel-wide window, stacks the orange notebook and the navy mug, wraps the preview bar, and shows the extra notice that these are not real prizes and this is not a legally approved promotion. The navy mug page shows the host name, a verified-host badge, the prize photo, the full rules, the entry count, and the seed fingerprint before the enter link. Ada, already entered, sees that she has one entry and is not offered a second one. On the ended notebook, Ada pressed “Run the draw.” The page then showed the revealed seed, the same fingerprint, the entry list, and Riley as the winner, with a written explanation of how to recheck it. Ben’s edit page for the mug says the rules and photos are locked. Casey’s admin page has no role dropdown. Ben’s row has “Remove seller status,” and that button was not pressed. The admin giveaway list is a table with no control for editing winners or entries.
+- **In the browser**, against the running production site and the fake local accounts: the home page shows the orange preview notice, the logo, and says nothing on the site is live or legally approved. The auctions page lists the navy desk lamp, the orange tote, and the blue headphones. Each card shows the high bid on one line and “Seller: Ben Seller (fake)” on the next. The lamp page shows the terms before the bid box, a countdown, bid history by display name, and “Reserve not met,” and it does not show the reserve amount. Ada signed in and placed a simulated bid of $18.00. The page said the bid could not be taken back and that no real money moved, the high bid became $18.00, and My bids listed it. The tote page says Ada won with $18.00 and that no payment was taken. The headphones page says the reserve was not met, there is no winner, and the highest bid was $30.00. Finished auctions say bidding is closed. At a 390-pixel-wide window the auction cards stack, the orange bar wraps, and the titles stay visible. Ben’s listings page shows the three auctions with his reserve amounts ($40.00, $15.00, and $80.00) and the white kettle’s “Auction this listing” form, including the note that buyers do not see the reserve amount. That form was not submitted. Casey’s auction list is a table with no control for changing a bid or picking a winner, and it does not show a reserve amount. The public giveaways page was loaded by the automated route check. The giveaway draw was not clicked again in this pass.
 
-The five route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 39 passing tests above were counted. Without the site running, 34 tests pass and 5 are skipped.
+The six route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 54 passing tests above were counted. Without the site running, 48 tests pass and 6 are skipped.
 
 ## How to run it on your computer
 
@@ -81,12 +81,12 @@ npm run seed
 
 | Email | Role | Also included |
 | --- | --- | --- |
-| ada.buyer@example.test | Buyer | No application yet |
-| ben.seller@example.test | Seller | Two published listings and one draft |
-| casey.admin@example.test | Administrator | Can review applications |
-| riley.applicant@example.test | Buyer | A pending seller application |
+| ada.buyer@example.test | Buyer | No application yet. Has sample bids |
+| ben.seller@example.test | Seller | Four published listings, one draft, and three sample auctions |
+| casey.admin@example.test | Administrator | Can review applications. Auction view is read-only |
+| riley.applicant@example.test | Buyer | A pending seller application. Has sample bids |
 
-Ben also hosts two sample giveaways. One is open. One has ended and is ready for the draw. Ada and Riley each have one entry in both. Sign in as Casey to open the Admin page. Sign in as Ben to edit listings and giveaways. These are not real people. The sample listings are not for sale, and the sample giveaways are not real prizes.
+Ben also hosts two sample giveaways. One is open. One has ended and is ready for the draw. Ada and Riley each have one entry in both. The sample auctions are the navy desk lamp (still open, reserve not met), the orange tote (ended, reserve met, Ada marked as the winner), and the blue headphones (ended, reserve not met, no winner). The white kettle has no auction yet. Sign in as Casey to open the Admin page. Sign in as Ben to edit listings and giveaways. These are not real people. The sample listings are not for sale, the bids are simulated, and the sample giveaways are not real prizes.
 
 To run the automated checks yourself, with the local stack already started:
 
@@ -107,6 +107,7 @@ Do this only when you want the preview somewhere other than your own computer. S
    - `supabase/migrations/20251125120000_foundation.sql`
    - `supabase/migrations/20251130120000_marketplace.sql`
    - `supabase/migrations/20251130200000_giveaways.sql`
+   - `supabase/migrations/20251201120000_auctions.sql`
 3. Storage is created by the later files (private `listing-photos` and `giveaway-photos` buckets, images only, 5 MB each).
 4. In Project Settings → API, copy the project URL and the **anon** key.
 5. On the computer or host that runs the website, create `.env.local` (or the host’s secret settings) using `.env.example`:
@@ -174,6 +175,15 @@ The anon key is meant to be public. It is safe only because the database rules (
 - A host or an administrator can cancel a published giveaway before the draw, and must type a reason. The site stores that reason. It does not try to judge whether the reason matches the free-text rules. Entries are kept.
 - Prize photos use the same limits as listing photos: JPEG, PNG, WEBP, or GIF, up to 4 photos, 5 MB each. They cannot be added or removed after publish.
 - The logo file at `public/brand/prizespark-logo.png` is the mark used by the header, the home page, and the browser icon.
+- A verified seller can start one auction on each of their own published listings. Drafts cannot be auctioned. A second auction on the same listing is rejected.
+- Money is simulated and stored as cents. A starting bid, a minimum raise, and an optional reserve are whole cents from $0.01 to $1,000,000.00. If a reserve is set, it must be at least the starting bid. A bid that equals the reserve meets it.
+- Buyers see the starting bid, the minimum raise, the end time, whether a reserve exists, and whether it has been met. They never see the reserve amount. The amount is not written to the activity log. Bid history shows the bidder’s display name at the time of the bid, not their email.
+- The first bid can equal the starting bid. Every later bid must be at least the current high bid plus the minimum raise. Bids cannot be taken back. Any signed-in person except the seller of that auction can bid, including another seller or an administrator. There is no wallet balance.
+- The end time is UTC. A bid is rejected at the end instant. Settlement is allowed at that instant. The end must be at least one minute away when the auction is created, and no more than a year away. Before the first bid, the seller can still change the terms. After the first bid, the database rejects changes to the starting bid, the minimum raise, the end time, and the reserve, including from an administrator and from the database owner.
+- Any signed-in person can press “Settle auction” after the end time. The database picks the result. The highest bid wins only if there is no reserve or the reserve has been met. If the reserve is not met, the result is “reserve not met” and there is no winner. If nobody bid and there is no reserve, the result is “no bids.” Settlement runs once. It marks a win only. It does not take payment or calculate a commission.
+- A published listing cannot be taken down while its auction is still open. After settlement, the seller can unpublish it.
+- The local seed script can move an auction’s end time, and the time on a sample bid, so the finished samples do not show a bid after they closed. It cannot change a bid amount. The website cannot do that. The script still refuses to run unless the database is on this computer.
+- Editing auction terms before the first bid is not added to the activity log. Creating the auction, each bid, and the settlement are.
 
 ## Security and compliance — please read
 
@@ -191,15 +201,17 @@ This is not legal advice.
 - Supabase has basic rate limits. This preview does not add its own.
 - Listing photos and prize photos are limited to image types and 5 MB. That is a file check, not a malware scan.
 - The giveaway seed is hidden from the API until the draw. Someone who can turn off database rules on the Supabase project could still read it. Limit who has that access.
+- The auction reserve amount is hidden from the API except for the seller who set it. An administrator using the website cannot read it. Someone with full access to the Supabase project could still read the table. Limit who has that access. The public page shows only whether a reserve exists and whether it has been met.
 
 ## How the code is organized
 
-- `app/` — pages (home, listings, giveaways, sign in, create account, your account, your entries, apply to sell, seller tools, admin)
-- `components/` — shared pieces such as the header, footer, forms, listing cards, and giveaway rules
-- `server/` — sign-in actions, listing actions, giveaway actions, and the reads. These run on the server.
+- `app/` — pages (home, listings, auctions, giveaways, sign in, create account, your account, your bids, your entries, apply to sell, seller tools, admin)
+- `components/` — shared pieces such as the header, footer, forms, listing cards, auction terms, and giveaway rules
+- `server/` — sign-in actions, listing actions, auction actions, giveaway actions, and the reads. These run on the server.
 - `lib/supabase/` — the connection to Supabase. The browser never receives the service role key.
 - `lib/draw-algorithm.mjs` — the same draw arithmetic the database uses, so a check can recompute the winners
-- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, and giveaway locks
-- `scripts/seed.mjs` — fake local accounts, one pending application, sample listings, and two sample giveaways
+- `lib/money.ts` — turns simulated cents into a dollar amount for the page
+- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, and auction locks
+- `scripts/seed.mjs` — fake local accounts, one pending application, sample listings, three sample auctions, and two sample giveaways
 - `scripts/verify-draw.mjs` — recomputes a draw from a revealed seed and the entry ids
-- `tests/` — automated checks for sign-in, database rules, listings, photos, giveaways, and the public pages
+- `tests/` — automated checks for sign-in, database rules, listings, photos, giveaways, auctions, and the public pages

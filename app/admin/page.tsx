@@ -43,6 +43,12 @@ async function AdminScreen() {
           Review seller applications
         </Link>
         <Link
+          href="/admin/auctions"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          View auctions
+        </Link>
+        <Link
           href="/admin/giveaways"
           className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
         >
@@ -185,6 +191,9 @@ const actionLabels: Record<string, string> = {
   "giveaway.entry": "Giveaway entry",
   "giveaway.draw": "Giveaway drawn",
   "giveaway.cancel": "Giveaway cancelled",
+  "auction.create": "Auction started",
+  "auction.bid": "Auction bid",
+  "auction.settle": "Auction settled",
 };
 
 function actionLabel(action: string): string {

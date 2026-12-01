@@ -66,6 +66,9 @@ function friendlyMarketplaceError(message: string): string {
   if (lower.includes("only a buyer")) {
     return "Only a buyer can apply to sell.";
   }
+  if (lower.includes("open auction cannot be unpublished")) {
+    return "This listing has an open auction, so it cannot be taken down yet.";
+  }
   if (lower.includes("only a verified seller can publish")) {
     return "Only a verified seller can publish a listing.";
   }

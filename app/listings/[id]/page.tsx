@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageFallback } from "@/components/page-fallback";
 import { listingCategoryLabel, listingConditionLabel } from "@/lib/types";
+import { getAuctionForListing } from "@/server/data/auctions";
 import { getPublishedListing } from "@/server/data/listings";
 import { isUuid } from "@/server/validation";
 
@@ -32,6 +33,7 @@ async function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!listing) {
     notFound();
   }
+  const auction = await getAuctionForListing(listing.id);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
@@ -70,9 +72,18 @@ async function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
         )}
       </div>
       <p className="mt-6 whitespace-pre-wrap text-base leading-7 text-mist">{listing.description}</p>
-      <p className="mt-6 text-sm text-mist-dim">
-        This preview does not show a price. The item is not for sale.
-      </p>
+      {auction ? (
+        <p className="mt-6 text-sm text-mist">
+          This listing has a sample auction. Bids are simulated and do not buy the item.{" "}
+          <Link href={`/auctions/${auction.id}`} className="font-semibold text-electric-300 hover:text-electric-400">
+            View the auction
+          </Link>
+        </p>
+      ) : (
+        <p className="mt-6 text-sm text-mist-dim">
+          This preview does not show a price. The item is not for sale.
+        </p>
+      )}
     </div>
   );
 }

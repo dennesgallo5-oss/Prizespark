@@ -16,6 +16,7 @@ export function TextField({
   min,
   max,
   step,
+  inputMode,
 }: {
   id: string;
   label: string;
@@ -31,6 +32,7 @@ export function TextField({
   min?: number;
   max?: number;
   step?: number | string;
+  inputMode?: "decimal" | "text" | "numeric";
 }) {
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
@@ -55,6 +57,7 @@ export function TextField({
           id={id}
           name={name}
           type={type}
+          inputMode={inputMode}
           autoComplete={autoComplete}
           required={required}
           min={min}

@@ -13,6 +13,7 @@ export async function proxy(request: NextRequest) {
       path.startsWith("/sell") ||
       path.startsWith("/host") ||
       path.startsWith("/entries") ||
+      path.startsWith("/bids") ||
       path === "/giveaways/new" ||
       /^\/giveaways\/[^/]+\/edit$/.test(path)
     ) {

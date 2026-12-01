@@ -50,6 +50,16 @@ async function EditListing({ params }: { params: Promise<{ id: string }> }) {
         Changes to the title, description, category, or condition are saved with the
         button you choose. Publishing and unpublishing are written to the activity log.
       </p>
+      {listing.status === "published" ? (
+        <p className="mt-3 text-sm">
+          <Link
+            href={`/sell/listings/${listing.id}/auction`}
+            className="font-semibold text-electric-300 hover:text-electric-400"
+          >
+            Auction this listing
+          </Link>
+        </p>
+      ) : null}
       <div className="mt-8 rounded-3xl border border-white/10 bg-navy-900 p-6">
         <ListingForm listing={listing} />
       </div>

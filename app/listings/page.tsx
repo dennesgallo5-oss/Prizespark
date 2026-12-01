@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ListingCard } from "@/components/listing-card";
 import { PageFallback } from "@/components/page-fallback";
+import { listAuctionedListingIds } from "@/server/data/auctions";
 import { listPublishedListings } from "@/server/data/listings";
 
 export const metadata = {
@@ -16,7 +17,11 @@ export default function ListingsPage() {
 }
 
 async function ListingsScreen() {
-  const listings = await listPublishedListings();
+  const [listings, auctionedIds] = await Promise.all([
+    listPublishedListings(),
+    listAuctionedListingIds(),
+  ]);
+  const auctioned = new Set(auctionedIds);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -32,7 +37,7 @@ async function ListingsScreen() {
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
+            <ListingCard key={listing.id} listing={listing} hasAuction={auctioned.has(listing.id)} />
           ))}
         </div>
       )}
