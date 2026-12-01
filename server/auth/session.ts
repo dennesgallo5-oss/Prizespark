@@ -93,3 +93,15 @@ export async function requireSeller(): Promise<SessionProfile> {
   }
   redirect("/account");
 }
+
+export async function requireGiveawayHost(): Promise<SessionProfile> {
+  const session = await requireSession();
+  const role = session.profile?.role;
+  if (role === "seller" || role === "brand") {
+    return session;
+  }
+  if (role === "buyer") {
+    redirect("/sell/apply");
+  }
+  redirect("/account");
+}

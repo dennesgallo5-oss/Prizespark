@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { GiveawayPreviewNotice } from "@/components/giveaway-notice";
 import { PageFallback } from "@/components/page-fallback";
+import { SponsoredBy } from "@/components/sponsored-by";
 import { StatusPill } from "@/components/status-pill";
 import { giveawayPhase } from "@/lib/giveaway";
 import { requireRole } from "@/server/auth/session";
@@ -60,6 +61,7 @@ async function AdminGiveaways() {
                     <Link href={`/admin/giveaways/${giveaway.id}`} className="font-semibold text-electric-300 hover:text-electric-400">
                       {giveaway.title}
                     </Link>
+                    {giveaway.sponsor ? <SponsoredBy sponsor={giveaway.sponsor} compact /> : null}
                   </td>
                   <td className="px-4 py-4 text-mist">
                     {giveaway.host?.displayName ?? "Unknown"}

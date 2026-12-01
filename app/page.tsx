@@ -17,7 +17,8 @@ export default function HomePage() {
             PrizeSpark is being built as a marketplace. This preview lets you
             create an account, browse published listings, place a simulated bid
             in a sample auction, and — after an administrator approves you —
-            publish listings and host sample giveaways. Nothing on this site is
+            publish listings, host sample giveaways, or host a sponsored giveaway
+            as a verified brand. Nothing on this site is
             live or legally approved, and it cannot move real money or award
             real prizes.
           </p>
@@ -32,8 +33,14 @@ export default function HomePage() {
               href="/giveaways"
               className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400"
             >
-              Browse giveaways
-            </Link>
+            Browse giveaways
+          </Link>
+          <Link
+            href="/brands"
+            className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400"
+          >
+            Browse brands
+          </Link>
             <Link
               href="/listings"
               className="inline-flex h-11 items-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400"
@@ -57,7 +64,11 @@ export default function HomePage() {
         />
         <Card
           title="Giveaways"
-          body="A verified seller can publish a sample giveaway. The rules lock on publish. Entry is free, and the draw can be rechecked from a revealed seed."
+          body="A verified seller can publish a sample giveaway. A verified brand hosts its own sponsored giveaway, with a Sponsored by label that stays on the page. The rules lock on publish. Entry is free, and the draw can be rechecked from a revealed seed."
+        />
+        <Card
+          title="Brands"
+          body="A brand is a separate account. An administrator approves the company name, website, and logo. Only that verified brand can publish a sponsored giveaway, and only one it hosts itself."
         />
         <Card
           title="Listings"

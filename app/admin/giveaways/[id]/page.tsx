@@ -5,6 +5,7 @@ import { CancelGiveawayForm, RunDrawForm } from "@/components/giveaway-actions";
 import { GiveawayPreviewNotice } from "@/components/giveaway-notice";
 import { GiveawayRules } from "@/components/giveaway-rules";
 import { PageFallback } from "@/components/page-fallback";
+import { SponsoredBy } from "@/components/sponsored-by";
 import { StatusPill } from "@/components/status-pill";
 import { VerifiedHost } from "@/components/verified-host";
 import { VerifyDraw } from "@/components/verify-draw";
@@ -55,7 +56,14 @@ async function AdminGiveaway({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="text-3xl font-semibold text-paper">{giveaway.title}</h1>
         <StatusPill status={phase} />
       </div>
-      {giveaway.host ? <VerifiedHost name={giveaway.host.displayName} verified={giveaway.host.verified} /> : null}
+      {giveaway.sponsor ? <SponsoredBy sponsor={giveaway.sponsor} /> : null}
+      {giveaway.host ? (
+        <VerifiedHost
+          name={giveaway.host.displayName}
+          verified={giveaway.host.verified}
+          showUnverifiedNote={!giveaway.sponsor}
+        />
+      ) : null}
       <p className="mt-3 text-sm text-mist">
         Read only. Running the draw does not let you pick a winner. Cancelling records a reason and leaves the entries in place.
       </p>

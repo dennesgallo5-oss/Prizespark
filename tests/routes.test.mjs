@@ -50,6 +50,8 @@ describe("preview routes", { concurrency: false }, () => {
       "/bids",
       "/admin/auctions",
       "/giveaways/new",
+      "/brand/apply",
+      "/admin/brands",
     ]) {
       const response = await fetch(`${base}${path}`, { redirect: "manual" });
       assert.ok(response.status === 307 || response.status === 302, `${path} status ${response.status}`);
@@ -100,5 +102,45 @@ describe("preview routes", { concurrency: false }, () => {
     assert.match(html, /no real prizes/);
     assert.match(html, /not a legally approved promotion/);
     assert.doesNotMatch(html, /you have won|claim your prize|prizes available now/i);
+  });
+
+  test("sponsored giveaways show the sponsor label and the brand page lists only that brand", async (t) => {
+    if (!base) {
+      t.skip("BASE_URL is not set");
+      return;
+    }
+
+    const list = await fetch(`${base}/giveaways`);
+    assert.equal(list.status, 200);
+    const html = await list.text();
+    assert.match(html, /Sponsored by/);
+    assert.match(html, /Brightline Test Co\./);
+    assert.match(html, /not a legally approved promotion/);
+
+    const giveawayIds = [...html.matchAll(/href="\/giveaways\/([0-9a-f-]{36})"/g)].map((match) => match[1]);
+    let sponsoredPage = "";
+    for (const id of [...new Set(giveawayIds)]) {
+      const response = await fetch(`${base}/giveaways/${id}`);
+      assert.equal(response.status, 200);
+      const body = await response.text();
+      if (body.includes("Sponsored by") && body.includes("Brightline Test Co.")) {
+        sponsoredPage = body;
+        break;
+      }
+    }
+    assert.ok(sponsoredPage, "a sponsored giveaway page should render the label");
+    assert.match(sponsoredPage, /not a legally approved promotion/);
+
+    const brandMatch = sponsoredPage.match(/href="(\/brands\/[0-9a-f-]{36})"/);
+    assert.ok(brandMatch);
+    const brandPage = await fetch(`${base}${brandMatch[1]}`);
+    assert.equal(brandPage.status, 200);
+    const brandHtml = await brandPage.text();
+    assert.match(brandHtml, /Brightline Test Co\./);
+    assert.match(brandHtml, /Verified brand/);
+    assert.match(brandHtml, /https:\/\/brightline\.example\.test/);
+    assert.match(brandHtml, /Brightline blue bottle preview|Brightline orange cap preview/);
+    assert.match(brandHtml, /not a legally approved promotion/);
+    assert.doesNotMatch(brandHtml, /Navy mug preview draw|Orange notebook preview draw/);
   });
 });

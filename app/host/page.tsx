@@ -4,7 +4,8 @@ import { GiveawayPreviewNotice } from "@/components/giveaway-notice";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusPill } from "@/components/status-pill";
 import { giveawayPhase } from "@/lib/giveaway";
-import { requireSeller } from "@/server/auth/session";
+import { SponsoredBy } from "@/components/sponsored-by";
+import { requireGiveawayHost } from "@/server/auth/session";
 import { listHostGiveaways } from "@/server/data/giveaways";
 
 export const metadata = {
@@ -20,7 +21,7 @@ export default function HostDashboardPage() {
 }
 
 async function HostDashboard() {
-  const session = await requireSeller();
+  const session = await requireGiveawayHost();
   const giveaways = await listHostGiveaways(session.userId);
 
   return (
@@ -30,7 +31,8 @@ async function HostDashboard() {
           <h1 className="text-3xl font-semibold text-paper">Your giveaways</h1>
           <p className="mt-2 max-w-3xl text-mist">
             Drafts stay private. Publishing locks the rules and posts the seed fingerprint.
-            These are sample prizes only.
+            A verified brand&apos;s giveaway is labeled Sponsored by that brand. The label cannot
+            be removed. These are sample prizes only.
           </p>
         </div>
         <Link
@@ -65,6 +67,7 @@ async function HostDashboard() {
                 )}
                 <div className="space-y-3 p-4">
                   <StatusPill status={phase} />
+                  {giveaway.sponsor ? <SponsoredBy sponsor={giveaway.sponsor} compact /> : null}
                   <h2 className="text-lg font-semibold text-paper">{giveaway.title}</h2>
                   <p className="text-sm text-mist">
                     {giveaway.entryCount} {giveaway.entryCount === 1 ? "entry" : "entries"}

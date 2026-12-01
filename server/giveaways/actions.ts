@@ -41,8 +41,20 @@ function friendlyGiveawayError(message: string): string {
   if (lower.includes("published giveaway rules cannot be changed") || lower.includes("rules cannot be changed")) {
     return "Those rules are locked. Publishing froze the prize, dates, eligibility, entry limit, and draw.";
   }
+  if (lower.includes("only a verified brand can publish")) {
+    return "Only a verified brand can publish a sponsored giveaway.";
+  }
   if (lower.includes("only a verified seller can publish")) {
     return "Only a verified seller can publish a giveaway.";
+  }
+  if (lower.includes("sponsor label cannot be changed")) {
+    return "The Sponsored by label cannot be removed.";
+  }
+  if (lower.includes("only a verified brand can sponsor") || lower.includes("only sponsor a giveaway it hosts")) {
+    return "A brand can only sponsor a giveaway it hosts itself.";
+  }
+  if (lower.includes("only a verified brand")) {
+    return "Only a verified brand can manage a sponsored giveaway.";
   }
   if (lower.includes("only a verified seller") || lower.includes("verified host") || lower.includes("verified seller can")) {
     return "Only a verified seller can manage giveaways.";
@@ -119,6 +131,8 @@ function revalidateGiveaway(id: string) {
   revalidatePath(`/giveaways/${id}/edit`);
   revalidatePath("/host");
   revalidatePath("/entries");
+  revalidatePath("/brands");
+  revalidatePath("/admin/brands");
   revalidatePath("/admin/giveaways");
   revalidatePath(`/admin/giveaways/${id}`);
 }
@@ -205,8 +219,8 @@ export async function saveGiveaway(
     if (!session) {
       return { error: "Sign in again to save this giveaway." };
     }
-    if (session.profile?.role !== "seller") {
-      return { error: "Only a verified seller can save a giveaway." };
+    if (session.profile?.role !== "seller" && session.profile?.role !== "brand") {
+      return { error: "Only a verified seller or a verified brand can save a giveaway." };
     }
 
     const supabase = await createClient();
@@ -295,8 +309,8 @@ export async function addGiveawayPhoto(
     if (!session) {
       return { error: "Sign in again to add a photo." };
     }
-    if (session.profile?.role !== "seller") {
-      return { error: "Only a verified seller can add photos." };
+    if (session.profile?.role !== "seller" && session.profile?.role !== "brand") {
+      return { error: "Only a verified seller or a verified brand can add photos." };
     }
 
     const supabase = await createClient();
@@ -371,8 +385,8 @@ export async function removeGiveawayPhoto(
     if (!session) {
       return { error: "Sign in again to remove a photo." };
     }
-    if (session.profile?.role !== "seller") {
-      return { error: "Only a verified seller can remove photos." };
+    if (session.profile?.role !== "seller" && session.profile?.role !== "brand") {
+      return { error: "Only a verified seller or a verified brand can remove photos." };
     }
 
     const supabase = await createClient();
@@ -502,7 +516,7 @@ export async function cancelGiveaway(
       return { error: "Sign in to cancel this giveaway." };
     }
     const role = session.profile?.role;
-    if (role !== "seller" && role !== "admin") {
+    if (role !== "seller" && role !== "brand" && role !== "admin") {
       return { error: "Only the host or an administrator can cancel this giveaway." };
     }
 
