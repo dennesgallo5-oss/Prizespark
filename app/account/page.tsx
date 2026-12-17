@@ -119,6 +119,12 @@ async function AccountScreen() {
           >
             My entries
           </Link>
+          <Link
+            href="/wallet"
+            className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+          >
+            My wallet
+          </Link>
           {profile?.role === "buyer" ? (
             <Link
               href="/sell/apply"

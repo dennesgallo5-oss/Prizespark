@@ -301,3 +301,34 @@ export type BrandSponsorView = {
   logoUrl: string | null;
   verified: boolean;
 };
+
+export const SPK_REWARD_ACTIONS = [
+  "giveaway_entry",
+  "giveaway_win",
+  "auction_win",
+  "account_verified",
+] as const;
+
+export type SpkRewardAction = (typeof SPK_REWARD_ACTIONS)[number];
+
+export type SpkRewardRule = {
+  action_key: SpkRewardAction;
+  amount: number;
+  enabled: boolean;
+  updated_at: string;
+};
+
+export type SpkLedgerEntry = {
+  id: string;
+  user_id: string;
+  action_type: SpkRewardAction;
+  source_id: string;
+  amount: number;
+  giveaway_id: string | null;
+  auction_id: string | null;
+  created_at: string;
+};
+
+export function isSpkRewardAction(value: unknown): value is SpkRewardAction {
+  return typeof value === "string" && (SPK_REWARD_ACTIONS as readonly string[]).includes(value);
+}

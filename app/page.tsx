@@ -18,7 +18,8 @@ export default function HomePage() {
             create an account, browse published listings, place a simulated bid
             in a sample auction, and — after an administrator approves you —
             publish listings, host sample giveaways, or host a sponsored giveaway
-            as a verified brand. Nothing on this site is
+            as a verified brand. Signed-in accounts can also earn simulated Spark
+            (SPK) and view it in My Wallet. Nothing on this site is
             live or legally approved, and it cannot move real money or award
             real prizes.
           </p>
@@ -79,8 +80,12 @@ export default function HomePage() {
           body="A buyer can apply. An administrator approves, rejects, or asks for more information before that person can publish or host."
         />
         <Card
+          title="Simulated Spark"
+          body="Entering a giveaway, winning one, winning an auction when the reserve is met, or getting verified can add simulated SPK to My Wallet. It has no cash value, it is not a real cryptocurrency, and it is pending legal and tokenomics approval."
+        />
+        <Card
           title="Activity log"
-          body="Sign-ups, seller decisions, listings, bids, auction settlements, giveaway entries, draws, and cancellations are recorded. The log cannot be edited or deleted from the app."
+          body="Sign-ups, seller decisions, listings, bids, auction settlements, giveaway entries, draws, cancellations, simulated SPK rewards, and reward-rule changes are recorded. The log cannot be edited or deleted from the app."
         />
       </section>
     </div>

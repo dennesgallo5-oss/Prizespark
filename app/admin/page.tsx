@@ -68,6 +68,12 @@ async function AdminScreen() {
         >
           View giveaways
         </Link>
+        <Link
+          href="/admin/rewards"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          Rewards and supply
+        </Link>
       </div>
 
       <section className="mt-8">
@@ -222,6 +228,8 @@ const actionLabels: Record<string, string> = {
   "brand.application.moreinfo": "Brand application needs more information",
   "brand.remove": "Brand status removed",
   "giveaway.create": "Sponsored giveaway created",
+  "spk.issue": "Simulated SPK issued",
+  "spk.rule.update": "Reward rule changed",
 };
 
 function actionLabel(action: string): string {
