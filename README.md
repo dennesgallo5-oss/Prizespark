@@ -10,13 +10,16 @@ The orange bar on every page says the same thing: simulated data, no real money 
 - Sign in and sign out
 - Browse published listings and published giveaways without an account
 - As a buyer: apply to sell, or apply as a brand. See the status, and update the application when an administrator asks for more information. Enter a published giveaway once, for free, while it is open. Place a simulated bid on an auction that is still open
-- As an administrator: review seller applications and brand applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller or a brand, and the decision is written to the activity log. You can also remove seller status or brand status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner. The brands list is read-only
+- As an administrator: review seller applications and brand applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller or a brand, and the decision is written to the activity log. You can also remove seller status or brand status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner. The brands list is read-only. On Rewards and supply you can change the four simulated SPK reward amounts or turn a reward off. You cannot edit or delete a ledger row
 - As a seller: create a listing, save it as a draft, add photos, publish it, and take it down again. You can turn one of your published listings into a sample auction. You can also host a sample giveaway: save a draft, add prize photos, and publish it. Publishing a giveaway locks the rules. An auction’s terms lock when the first bid is placed. A seller cannot put a brand name on a giveaway
 - As a brand: host a sponsored giveaway yourself. The page always says “Sponsored by” with your company name and logo. You cannot take that label off, and you cannot sponsor someone else’s giveaway
+- As anyone who is signed in: open My Wallet. The balance is simulated Spark (SPK). A small SPK pill in the top bar links there. You can earn it and look at the history. You cannot send it to someone else, buy it, sell it, or cash it out
 
 A person cannot change their own role. The database rejects that, even if someone tampers with the page. The only way to become a seller in the app is an approved seller application. The only way to become a brand is an approved brand application. An administrator can set a seller or a brand back to buyer, and that change is written to the activity log in the same step. Publishing a listing is rejected by the database unless the account’s role is seller. A seller can publish an ordinary giveaway. A verified brand can publish a sponsored giveaway that it hosts itself. Anyone else is rejected, including a pending, rejected, or removed brand.
 
-The activity log records sign-ups, role changes, seller and brand application decisions, brand removal, listing publish or unpublish, auction bids, auction settlements, giveaway publish, sponsored giveaway creation, entries, draws, and cancellations. Rows can be added. They cannot be edited or deleted, including by an administrator. Each row stores a fingerprint of the previous row (a hash chain) so a quiet edit can be spotted. The admin page says whether that chain is intact.
+The activity log records sign-ups, role changes, seller and brand application decisions, brand removal, listing publish or unpublish, auction bids, auction settlements, giveaway publish, sponsored giveaway creation, entries, draws, cancellations, simulated SPK rewards, and reward-rule changes. Rows can be added. They cannot be edited or deleted, including by an administrator. Each row stores a fingerprint of the previous row (a hash chain) so a quiet edit can be spotted. The admin page says whether that chain is intact.
+
+Simulated SPK is a separate ledger. A person’s balance is the sum of their rows. There is no balance number that can be typed over. Rows can be added. They cannot be edited or deleted, including by an administrator. The same giveaway entry, giveaway win, auction win, or verification cannot pay twice. The total of every row on the ledger cannot pass 10,000,000,000. That number is a simulated test supply, pending final tokenomics approval. It is not a live coin and it is not cash.
 
 Listings have a title, description, category, condition, and photos. They do not have a price. A sample auction can be attached to a published listing. Its bids are simulated dollars. Giveaways have a prize description, photos, start and end times, eligibility, an optional entry limit, a winner count, and cancellation rules. Entry is free. There is no payment.
 
@@ -26,7 +29,7 @@ These later ideas are **not** in this preview, and the site does not claim they 
 
 - A real auction or a real payment. The auctions in this preview use simulated bids, mark a winner only, and do not charge a commission
 - A real prize promotion. The giveaways in this preview use fake prizes and say so on the page
-- A Spark (SPK) wallet or any token. A planning note mentions Polygon and a maximum of 10,000,000,000 SPK. That token does not exist here.
+- A real Spark token, a blockchain, or a way to buy, sell, transfer, or cash out SPK. The wallet in this preview is simulated test tokens only
 - Admin settings for a seller commission
 - SparkPool
 - A test network token
@@ -36,13 +39,13 @@ These later ideas are **not** in this preview, and the site does not claim they 
 
 These checks were run on a local Supabase stack (Postgres, Auth, Storage, and the API) and the Next.js production build. All of them passed:
 
-- **63 automated tests, 0 failures.** They cover the earlier sign-in, role, application, listing, giveaway, and auction checks, and the brand checks: an unverified buyer, a pending applicant, a rejected applicant, and a removed brand cannot publish a sponsored giveaway; a seller cannot set a sponsor; a brand cannot attach its name to someone else’s giveaway or remove the label; a sponsored draw uses the same seed check and an administrator still cannot change winners or entries; brand decisions are in the activity log; and the activity-log chain stays intact. The same run includes the public page checks, including the Sponsored by label and a brand page that lists only that brand’s campaigns.
+- **73 automated tests, 0 failures.** They cover the earlier sign-in, role, application, listing, giveaway, auction, and brand checks, and the simulated SPK checks: a balance equals the sum of that person’s ledger rows; entering a giveaway, winning a giveaway, winning an auction when the reserve is met, and seller or brand verification each add the configured amount; an auction whose reserve is not met adds nothing; the same action cannot pay twice; ledger rows cannot be edited or deleted, including by an administrator; a person cannot read someone else’s rows and a visitor cannot read a wallet; a row that would push the total past 10,000,000,000 is rejected; an administrator can change a reward rule, the change is written to the activity log, and it applies only to later rewards; a person who is not an administrator cannot change a rule; and the activity-log chain stays intact. The same run includes the public page checks.
 - **Lint** (`npm run lint`) passed.
 - **Typecheck** (`npm run typecheck`) passed.
 - **Production build** (`npm run build`) passed.
-- **In the browser**, against the running production site and the fake local accounts: Ada’s brand application form asks for a company name, a website, and one logo, and the orange preview bar is on the page. Casey’s Brands tab shows Quinn Pending Goods as pending, with the logo and the approve, reject, and ask-for-more-information controls. Those controls were not clicked. The Brightline blue bottle page shows “Sponsored by Brightline Test Co.” with the logo, and it says this is not a legally approved promotion. The Brightline brand page shows the verified badge, the website, the live blue bottle giveaway, and the drawn orange cap giveaway. It does not list Ben’s navy mug. At a 390-pixel-wide window the sponsored giveaway title, the Sponsored by label, and the orange bar stay readable and the navigation wraps.
+- **In the browser**, against the running production site and the fake local accounts: Ada’s top bar shows a 90 SPK pill. My Wallet shows 90 SPK, the simulated-test-token notice, four “Entered a giveaway” rows of 10, and one “Won an auction” row of 50. A giveaway link on that page opened the drawn Brightline giveaway. At a 390-pixel-wide window the balance, the notice, each amount, and each link stay on the screen, and the page does not scroll sideways. Casey’s Rewards and supply page shows 730 of 10,000,000,000 SPK, the simulated test supply label, the four rewards at 10, 100, 50, and 250, all turned on, and a read-only ledger. The save button was not clicked. Opening My Wallet while signed out goes to the sign-in page.
 
-The seven route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 63 passing tests above were counted. Without the site running, 56 tests pass and 7 are skipped.
+The seven route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 73 passing tests above were counted. Without the site running, 66 tests pass and 7 are skipped.
 
 ## How to run it on your computer
 
@@ -89,7 +92,7 @@ npm run seed
 | morgan.brand@example.test | Brand | Brightline Test Co. at https://brightline.example.test. One live sponsored giveaway and one drawn sponsored giveaway |
 | quinn.applicant@example.test | Buyer | A pending brand application for Quinn Pending Goods |
 
-Ben also hosts two sample giveaways. One is open. One has ended and is ready for the draw. Ada and Riley each have one entry in both. The sample auctions are the navy desk lamp (still open, reserve not met), the orange tote (ended, reserve met, Ada marked as the winner), and the blue headphones (ended, reserve not met, no winner). The white kettle has no auction yet. Morgan hosts two sponsored giveaways for Brightline Test Co. One is open. One has been drawn. Sign in as Casey to open the Admin page, including the Brands tab. Sign in as Ben to edit listings and giveaways. Sign in as Morgan to see the sponsored giveaways. These are not real people or real companies. The sample listings are not for sale, the bids are simulated, and the sample giveaways are not real prizes.
+Ben also hosts two sample giveaways. One is open. One has ended and is ready for the draw. Ada and Riley each have one entry in both. The sample auctions are the navy desk lamp (still open, reserve not met), the orange tote (ended, reserve met, Ada marked as the winner), and the blue headphones (ended, reserve not met, no winner). The white kettle has no auction yet. Morgan hosts two sponsored giveaways for Brightline Test Co. One is open. One has been drawn. The seed writes simulated SPK for those entries, for Ada’s auction win, for the drawn giveaway’s winner, and for Ben and Morgan being verified. Sign in as Ada or Riley and open My Wallet. Sign in as Casey and open Rewards and supply. Sign in as Ben to edit listings and giveaways. Sign in as Morgan to see the sponsored giveaways. These are not real people or real companies. The sample listings are not for sale, the bids are simulated, the sample giveaways are not real prizes, and the SPK is not a real cryptocurrency.
 
 To run the automated checks yourself, with the local stack already started:
 
@@ -112,6 +115,7 @@ Do this only when you want the preview somewhere other than your own computer. S
    - `supabase/migrations/20251130200000_giveaways.sql`
    - `supabase/migrations/20251201120000_auctions.sql`
    - `supabase/migrations/20251201180000_brands.sql`
+   - `supabase/migrations/20251202120000_spk_wallet.sql`
 3. Storage is created by the later files (private `listing-photos`, `giveaway-photos`, and `brand-logos` buckets, images only, 5 MB each).
 4. In Project Settings → API, copy the project URL and the **anon** key.
 5. On the computer or host that runs the website, create `.env.local` (or the host’s secret settings) using `.env.example`:
@@ -188,22 +192,28 @@ The anon key is meant to be public. It is safe only because the database rules (
 - A verified seller can start one auction on each of their own published listings. Drafts cannot be auctioned. A second auction on the same listing is rejected.
 - Money is simulated and stored as cents. A starting bid, a minimum raise, and an optional reserve are whole cents from $0.01 to $1,000,000.00. If a reserve is set, it must be at least the starting bid. A bid that equals the reserve meets it.
 - Buyers see the starting bid, the minimum raise, the end time, whether a reserve exists, and whether it has been met. They never see the reserve amount. The amount is not written to the activity log. Bid history shows the bidder’s display name at the time of the bid, not their email.
-- The first bid can equal the starting bid. Every later bid must be at least the current high bid plus the minimum raise. Bids cannot be taken back. Any signed-in person except the seller of that auction can bid, including another seller or an administrator. There is no wallet balance.
+- The first bid can equal the starting bid. Every later bid must be at least the current high bid plus the minimum raise. Bids cannot be taken back. Any signed-in person except the seller of that auction can bid, including another seller or an administrator. A simulated bid is not taken from the SPK wallet, and the wallet cannot pay for a bid.
 - The end time is UTC. A bid is rejected at the end instant. Settlement is allowed at that instant. The end must be at least one minute away when the auction is created, and no more than a year away. Before the first bid, the seller can still change the terms. After the first bid, the database rejects changes to the starting bid, the minimum raise, the end time, and the reserve, including from an administrator and from the database owner.
 - Any signed-in person can press “Settle auction” after the end time. The database picks the result. The highest bid wins only if there is no reserve or the reserve has been met. If the reserve is not met, the result is “reserve not met” and there is no winner. If nobody bid and there is no reserve, the result is “no bids.” Settlement runs once. It marks a win only. It does not take payment or calculate a commission.
 - A published listing cannot be taken down while its auction is still open. After settlement, the seller can unpublish it.
 - The local seed script can move an auction’s end time, and the time on a sample bid, so the finished samples do not show a bid after they closed. It cannot change a bid amount. The website cannot do that. The script still refuses to run unless the database is on this computer.
 - Editing auction terms before the first bid is not added to the activity log. Creating the auction, each bid, and the settlement are.
+- Simulated SPK uses four rewards: 10 for entering a giveaway, 100 for winning a giveaway, 50 for winning an auction when the reserve is met, and 250 for getting verified as a seller or a brand. An administrator can change those amounts or turn one off. The change applies only to rewards earned after that. Older ledger rows stay as they were. A reward of zero, or a reward that is turned off, writes no row.
+- Entering a giveaway, winning one, winning an auction when the reserve is met, and approving a seller or brand application each write the reward in the same step as the action. If the reserve is not met, or nobody won, no auction reward is written. Running the same action again does not pay again.
+- One verification reward is tied to one approved application. Seller approval and brand approval are separate. Ben is made a seller directly by the local seed script, so that script writes his verification reward once, using his account id as the source. Running the seed again does not pay him twice.
+- The wallet page shows only the signed-in person’s rows, including when that person is an administrator. The Rewards and supply page is where an administrator reads recent rows for everyone. Visitors who are not signed in cannot open a wallet.
+- If a reward would push the total past 10,000,000,000 simulated SPK, the entry, draw, settlement, or approval is cancelled together with the reward. Nothing is half-saved.
+- Wallet times are shown in UTC. SPK amounts are whole numbers. There is no transfer, purchase, or cash-out.
 
 ## Security and compliance — please read
 
 This is not legal advice.
 
 - No lawyer has reviewed prize promotions, sweepstakes, auctions, or tokens. Do not run a real promotion, take real money, or offer a real prize with this preview.
-- The Spark token is not implemented. Do not describe it to anyone as a live coin.
+- The Spark balance in this preview is simulated test tokens. Do not describe it to anyone as a live coin, as cash, or as legally approved. The 10,000,000,000 cap is a test ceiling, pending final tokenomics approval.
 - Seller approval here is a person reading test text. It is not a background check and it does not verify a real business.
 - The service role key bypasses normal database rules. Treat it like a password to the whole database.
-- Administrators cannot edit or delete the activity log through the app. Database triggers also reject updates and deletes while those triggers are on, including for the database owner. Someone with full access to the Supabase project can still turn triggers off. Limit who has that access. The hash check shows if a row was changed anyway.
+- Administrators cannot edit or delete the activity log through the app. Database triggers also reject updates and deletes while those triggers are on, including for the database owner. Someone with full access to the Supabase project can still turn triggers off. Limit who has that access. The hash check shows if a row was changed anyway. The simulated SPK ledger has the same kind of lock: rows can be added, and triggers reject edits and deletes while they stay on.
 - The hash chain is a practical tamper check, not a courtroom-grade audit system.
 - Fake seed passwords are for your own computer only. Do not reuse them anywhere else.
 - This repository is public. Do not commit `.env.local` or any real key. `.env.example` has placeholders only.
@@ -215,13 +225,13 @@ This is not legal advice.
 
 ## How the code is organized
 
-- `app/` — pages (home, listings, auctions, giveaways, brands, sign in, create account, your account, your bids, your entries, apply to sell, apply as a brand, seller tools, admin)
-- `components/` — shared pieces such as the header, footer, forms, listing cards, auction terms, giveaway rules, and the Sponsored by label
-- `server/` — sign-in actions, listing actions, auction actions, giveaway actions, brand actions, and the reads. These run on the server.
+- `app/` — pages (home, listings, auctions, giveaways, brands, sign in, create account, your account, My Wallet, your bids, your entries, apply to sell, apply as a brand, seller tools, admin, rewards and supply)
+- `components/` — shared pieces such as the header, the SPK balance pill, footer, forms, listing cards, auction terms, giveaway rules, and the Sponsored by label
+- `server/` — sign-in actions, listing actions, auction actions, giveaway actions, brand actions, reward-rule actions, and the reads. These run on the server.
 - `lib/supabase/` — the connection to Supabase. The browser never receives the service role key.
 - `lib/draw-algorithm.mjs` — the same draw arithmetic the database uses, so a check can recompute the winners
 - `lib/money.ts` — turns simulated cents into a dollar amount for the page
-- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, auction locks, and brand rules
-- `scripts/seed.mjs` — fake local accounts, one pending seller application, one pending brand application, sample listings, three sample auctions, two sample giveaways, and two sponsored giveaways
+- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, auction locks, brand rules, and the simulated SPK ledger
+- `scripts/seed.mjs` — fake local accounts, one pending seller application, one pending brand application, sample listings, three sample auctions, two sample giveaways, two sponsored giveaways, and the simulated SPK those samples earn
 - `scripts/verify-draw.mjs` — recomputes a draw from a revealed seed and the entry ids
 - `tests/` — automated checks for sign-in, database rules, listings, photos, giveaways, auctions, brands, and the public pages

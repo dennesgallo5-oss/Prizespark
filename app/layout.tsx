@@ -31,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <div className="sticky top-0 z-40">
+        <div className="z-40 sm:sticky sm:top-0">
           <PreviewBanner />
           <SiteHeader />
         </div>

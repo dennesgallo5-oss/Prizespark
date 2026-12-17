@@ -52,6 +52,8 @@ describe("preview routes", { concurrency: false }, () => {
       "/giveaways/new",
       "/brand/apply",
       "/admin/brands",
+      "/wallet",
+      "/admin/rewards",
     ]) {
       const response = await fetch(`${base}${path}`, { redirect: "manual" });
       assert.ok(response.status === 307 || response.status === 302, `${path} status ${response.status}`);

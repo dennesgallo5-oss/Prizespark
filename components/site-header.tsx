@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
+import { SpkBalanceBadge } from "@/components/spk-balance-badge";
 import { signOut } from "@/server/auth/actions";
 import { getSessionProfile } from "@/server/auth/session";
 
@@ -59,6 +60,7 @@ async function HeaderLinks() {
 
   return (
     <nav className="flex flex-wrap items-center gap-2 text-sm font-semibold" aria-label="Account">
+      <SpkBalanceBadge />
       <Link href="/auctions" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Auctions
       </Link>

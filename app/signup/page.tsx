@@ -31,8 +31,9 @@ async function SignUpScreen() {
       <div className="rounded-3xl border border-white/10 bg-navy-900 p-6 sm:p-8">
         <h1 className="text-2xl font-semibold text-paper">Create account</h1>
         <p className="mt-2 text-sm leading-6 text-mist">
-          New accounts start as buyers. This does not sign you up for prizes,
-          payments, or a token.
+          New accounts start as buyers. This does not sign you up for prizes or
+          payments. Any Spark balance in this preview is simulated test tokens
+          only, with no cash value.
         </p>
         <div className="mt-6">
           <AuthForm mode="sign-up" />

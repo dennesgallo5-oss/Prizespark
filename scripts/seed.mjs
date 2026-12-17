@@ -211,6 +211,8 @@ const sampleSponsoredGiveaways = [
   },
 ];
 
+const spkBalances = [];
+
 const admin = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
@@ -273,6 +275,8 @@ try {
       await drawGiveaway(giveawayId, ada.id);
     }
   }
+
+  await ensureSampleSpkRewards(people.map((person) => person.id));
 } finally {
   await db.end();
 }
@@ -294,6 +298,10 @@ console.log("Ben hosts a live sample giveaway and an ended sample giveaway that 
 console.log("Ada and Riley each have an entry in both. These are not real prizes.");
 console.log("Morgan is Brightline Test Co., a verified brand, with one live sponsored giveaway and one drawn sponsored giveaway.");
 console.log("Quinn has a pending brand application. These are not real companies.");
+console.log("Simulated SPK balances (test tokens only, no cash value):");
+for (const row of spkBalances) {
+  console.log(`- ${row.email}: ${row.balance} SPK`);
+}
 
 async function ensureUser(person) {
   const existing = await db.query("select id from auth.users where email = $1", [person.email]);
@@ -704,6 +712,123 @@ async function ensureAuction(sellerId, sample, bidders) {
     await db.query("rollback");
     throw error;
   }
+}
+
+async function ensureSampleSpkRewards(userIds) {
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+
+    const entries = await db.query(
+      `select e.id, e.user_id, e.giveaway_id
+       from public.giveaway_entries e
+       where e.user_id = any($1::uuid[])
+         and not exists (
+           select 1
+           from public.spk_ledger_entries l
+           where l.user_id = e.user_id
+             and l.action_type = 'giveaway_entry'
+             and l.source_id = e.id
+         )`,
+      [userIds],
+    );
+    for (const row of entries.rows) {
+      await db.query("select public.issue_spk_reward($1, 'giveaway_entry', $2, $3, null)", [
+        row.user_id,
+        row.id,
+        row.giveaway_id,
+      ]);
+    }
+
+    const winners = await db.query(
+      `select w.user_id, w.giveaway_id
+       from public.giveaway_winners w
+       where w.user_id = any($1::uuid[])
+         and not exists (
+           select 1
+           from public.spk_ledger_entries l
+           where l.user_id = w.user_id
+             and l.action_type = 'giveaway_win'
+             and l.source_id = w.giveaway_id
+         )`,
+      [userIds],
+    );
+    for (const row of winners.rows) {
+      await db.query("select public.issue_spk_reward($1, 'giveaway_win', $2, $2, null)", [
+        row.user_id,
+        row.giveaway_id,
+      ]);
+    }
+
+    const auctions = await db.query(
+      `select a.id, a.winner_id
+       from public.auctions a
+       where a.outcome = 'won'
+         and a.winner_id = any($1::uuid[])
+         and not exists (
+           select 1
+           from public.spk_ledger_entries l
+           where l.user_id = a.winner_id
+             and l.action_type = 'auction_win'
+             and l.source_id = a.id
+         )`,
+      [userIds],
+    );
+    for (const row of auctions.rows) {
+      await db.query("select public.issue_spk_reward($1, 'auction_win', $2, null, $2)", [
+        row.winner_id,
+        row.id,
+      ]);
+    }
+
+    const applications = await db.query(
+      `select id, user_id from public.seller_applications
+       where status = 'approved' and user_id = any($1::uuid[])
+       union all
+       select id, user_id from public.brand_applications
+       where status = 'approved' and user_id = any($1::uuid[])`,
+      [userIds],
+    );
+    for (const row of applications.rows) {
+      await db.query("select public.issue_spk_reward($1, 'account_verified', $2, null, null)", [
+        row.user_id,
+        row.id,
+      ]);
+    }
+
+    const directSellers = await db.query(
+      `select p.id
+       from public.profiles p
+       where p.id = any($1::uuid[])
+         and p.role = 'seller'
+         and not exists (
+           select 1
+           from public.spk_ledger_entries l
+           where l.user_id = p.id
+             and l.action_type = 'account_verified'
+         )`,
+      [userIds],
+    );
+    for (const row of directSellers.rows) {
+      await db.query("select public.issue_spk_reward($1, 'account_verified', $1, null, null)", [row.id]);
+    }
+
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+
+  const balances = await db.query(
+    `select p.email, coalesce(sum(l.amount), 0)::bigint as balance
+     from public.profiles p
+     left join public.spk_ledger_entries l on l.user_id = p.id
+     where p.id = any($1::uuid[])
+     group by p.email
+     order by p.email`,
+    [userIds],
+  );
+  spkBalances.splice(0, spkBalances.length, ...balances.rows);
 }
 
 async function setJwt(userId) {
