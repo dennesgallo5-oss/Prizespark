@@ -41,6 +41,28 @@ const people = [
       description: "A fake shop used only in the local preview. No real goods are offered.",
     },
   },
+  {
+    email: "morgan.brand@example.test",
+    displayName: "Morgan Brand (fake)",
+    role: "buyer",
+    brand: {
+      companyName: "Brightline Test Co.",
+      website: "https://brightline.example.test",
+      approve: true,
+      color: [28, 159, 255],
+    },
+  },
+  {
+    email: "quinn.applicant@example.test",
+    displayName: "Quinn Applicant (fake)",
+    role: "buyer",
+    brand: {
+      companyName: "Quinn Pending Goods",
+      website: "https://quinn.example.test",
+      approve: false,
+      color: [255, 176, 122],
+    },
+  },
 ];
 
 const sampleListings = [
@@ -156,6 +178,39 @@ const sampleGiveaways = [
   },
 ];
 
+const sampleSponsoredGiveaways = [
+  {
+    title: "Brightline blue bottle preview",
+    prizeDescription:
+      "A fake blue bottle from Brightline Test Co. It is not a real prize and cannot be claimed.",
+    eligibility: "Any preview account except the host. This is not a real promotion.",
+    cancellationRules:
+      "The host may cancel before the draw if this sample is withdrawn. No real prize is offered, and entries stay on record.",
+    starts: "now() - interval '1 day'",
+    ends: "now() + interval '7 days'",
+    entryAt: "now() - interval '1 hour'",
+    maxEntries: 40,
+    winnerCount: 1,
+    color: [28, 159, 255],
+    draw: false,
+  },
+  {
+    title: "Brightline orange cap preview",
+    prizeDescription:
+      "A fake orange cap from Brightline Test Co. The sample draw has a result. It is not a real prize.",
+    eligibility: "Any preview account except the host. This is not a real promotion.",
+    cancellationRules:
+      "The host may cancel before the draw if this sample is withdrawn. No real prize is offered, and entries stay on record.",
+    starts: "now() - interval '7 days'",
+    ends: "now() - interval '1 hour'",
+    entryAt: "now() - interval '2 days'",
+    maxEntries: 20,
+    winnerCount: 1,
+    color: [255, 110, 26],
+    draw: true,
+  },
+];
+
 const admin = createClient(url, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
@@ -173,6 +228,18 @@ try {
 
   const applicant = people.find((person) => person.application);
   await ensureApplication(applicant.id, applicant.application);
+
+  for (const person of people) {
+    if (!person.brand) {
+      continue;
+    }
+    const applicationId = await ensureBrandApplication(person.id, person.brand);
+    await ensureBrandLogo(person.id, applicationId, person.brand.color);
+    if (person.brand.approve) {
+      await approveBrand(applicationId);
+      person.role = "brand";
+    }
+  }
 
   const seller = people.find((person) => person.email === "ben.seller@example.test");
   for (const sample of sampleListings) {
@@ -194,6 +261,18 @@ try {
     await ensureGiveawayEntry(giveawayId, ada.id, sample.entryAt);
     await ensureGiveawayEntry(giveawayId, riley.id, sample.entryAt);
   }
+
+  const brandHost = people.find((person) => person.email === "morgan.brand@example.test");
+  for (const sample of sampleSponsoredGiveaways) {
+    const giveawayId = await ensureGiveaway(brandHost.id, sample);
+    await ensureGiveawayPhoto(brandHost.id, giveawayId, sample.color);
+    await publishGiveaway(giveawayId);
+    await ensureGiveawayEntry(giveawayId, ada.id, sample.entryAt);
+    await ensureGiveawayEntry(giveawayId, riley.id, sample.entryAt);
+    if (sample.draw) {
+      await drawGiveaway(giveawayId, ada.id);
+    }
+  }
 } finally {
   await db.end();
 }
@@ -201,7 +280,11 @@ try {
 console.log("Fake local accounts are ready. They only work on this computer.");
 console.log("Password for every fake account: LocalPreview-Only-1");
 for (const person of people) {
-  const extra = person.application ? ", pending application" : "";
+  const extra = person.application
+    ? ", pending application"
+    : person.brand && !person.brand.approve
+      ? ", pending brand application"
+      : "";
   console.log(`- ${person.email} (${person.role}${extra})`);
 }
 console.log("Ben also has four published sample listings and one draft. They are not for sale.");
@@ -209,6 +292,8 @@ console.log("Three of them have sample auctions: one still open, one settled wit
 console.log("The white kettle has no auction yet. Bids are simulated.");
 console.log("Ben hosts a live sample giveaway and an ended sample giveaway that is ready to draw.");
 console.log("Ada and Riley each have an entry in both. These are not real prizes.");
+console.log("Morgan is Brightline Test Co., a verified brand, with one live sponsored giveaway and one drawn sponsored giveaway.");
+console.log("Quinn has a pending brand application. These are not real companies.");
 
 async function ensureUser(person) {
   const existing = await db.query("select id from auth.users where email = $1", [person.email]);
@@ -228,6 +313,96 @@ async function ensureUser(person) {
   }
 
   return data.user.id;
+}
+
+async function ensureBrandApplication(userId, brand) {
+  const existing = await db.query("select id from public.brand_applications where user_id = $1", [userId]);
+  if (existing.rows[0]) {
+    return existing.rows[0].id;
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    const inserted = await db.query(
+      `insert into public.brand_applications (user_id, company_name, website)
+       values ($1, $2, $3)
+       returning id`,
+      [userId, brand.companyName, brand.website],
+    );
+    await db.query("commit");
+    return inserted.rows[0].id;
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function ensureBrandLogo(userId, applicationId, color) {
+  const existing = await db.query("select logo_path from public.brand_applications where id = $1", [applicationId]);
+  if (existing.rows[0]?.logo_path) {
+    return;
+  }
+
+  const path = `${userId}/${applicationId}/logo.png`;
+  const body = solidPng(64, 64, color[0], color[1], color[2]);
+  const uploaded = await admin.storage.from("brand-logos").upload(path, body, {
+    contentType: "image/png",
+    upsert: false,
+  });
+  if (uploaded.error && !/already exists|duplicate/i.test(uploaded.error.message)) {
+    throw new Error(`Could not store a sample brand logo: ${uploaded.error.message}`);
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_brand_logo', '1', true)");
+    await db.query(
+      `update public.brand_applications
+       set logo_path = $2, logo_content_type = 'image/png', logo_byte_size = $3
+       where id = $1 and logo_path is null`,
+      [applicationId, path, body.length],
+    );
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function approveBrand(applicationId) {
+  const existing = await db.query("select status from public.brand_applications where id = $1", [applicationId]);
+  if (existing.rows[0]?.status === "approved") {
+    return;
+  }
+
+  const casey = people.find((person) => person.email === "casey.admin@example.test");
+  await db.query("begin");
+  try {
+    await setJwt(casey.id);
+    await db.query("select public.decide_brand_application($1, 'approved', '')", [applicationId]);
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+}
+
+async function drawGiveaway(giveawayId, actorId) {
+  const status = await db.query("select status from public.giveaways where id = $1", [giveawayId]);
+  if (status.rows[0]?.status !== "published") {
+    return;
+  }
+
+  await db.query("begin");
+  try {
+    await setJwt(actorId);
+    await db.query("select public.draw_giveaway($1)", [giveawayId]);
+    await db.query("commit");
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
 }
 
 async function ensureApplication(userId, application) {

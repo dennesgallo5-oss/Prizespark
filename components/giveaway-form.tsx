@@ -7,7 +7,13 @@ import { toUtcDateTimeLocal } from "@/lib/giveaway";
 import type { FormState, Giveaway } from "@/lib/types";
 import { saveGiveaway } from "@/server/giveaways/actions";
 
-export function GiveawayForm({ giveaway }: { giveaway?: Giveaway }) {
+export function GiveawayForm({
+  giveaway,
+  sponsorNote,
+}: {
+  giveaway?: Giveaway;
+  sponsorNote?: string;
+}) {
   const [state, formAction] = useActionState<FormState | undefined, FormData>(saveGiveaway, undefined);
   const locked = giveaway ? giveaway.status !== "draft" : false;
 
@@ -23,6 +29,9 @@ export function GiveawayForm({ giveaway }: { giveaway?: Giveaway }) {
   return (
     <form action={formAction} className="space-y-4" noValidate>
       {giveaway ? <input type="hidden" name="giveawayId" value={giveaway.id} /> : null}
+      {sponsorNote ? (
+        <p className="rounded-xl bg-electric-500/10 px-4 py-3 text-sm text-electric-300">{sponsorNote}</p>
+      ) : null}
       <TextField
         id="title"
         name="title"

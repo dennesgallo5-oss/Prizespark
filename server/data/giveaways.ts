@@ -2,11 +2,12 @@ import "server-only";
 
 import { connection } from "next/server";
 import { asGiveaway } from "@/lib/giveaway";
+import type { BrandSponsorView, Giveaway, GiveawayPhoto, ListingPhotoView } from "@/lib/types";
 import { createClient } from "@/lib/supabase/server";
-import type { Giveaway, GiveawayPhoto, ListingPhotoView } from "@/lib/types";
+import { loadBrandsById } from "@/server/data/brands";
 
 const GIVEAWAY_COLUMNS =
-  "id, host_id, title, prize_description, eligibility_text, cancellation_rules, starts_at, ends_at, max_entries, winner_count, selection_method, status, seed_commitment, revealed_seed, draw_proof, published_at, drawn_at, cancelled_at, cancellation_reason, cancelled_by, created_at, updated_at";
+  "id, host_id, sponsor_brand_id, title, prize_description, eligibility_text, cancellation_rules, starts_at, ends_at, max_entries, winner_count, selection_method, status, seed_commitment, revealed_seed, draw_proof, published_at, drawn_at, cancelled_at, cancellation_reason, cancelled_by, created_at, updated_at";
 
 const PHOTO_COLUMNS = "id, giveaway_id, storage_path, content_type, byte_size, created_at";
 
@@ -21,6 +22,7 @@ export type GiveawayWithPhotos = Giveaway & {
   photos: ListingPhotoView[];
   entryCount: number;
   host: GiveawayHost | null;
+  sponsor: BrandSponsorView | null;
 };
 
 export type MyEntryView = {
@@ -28,6 +30,7 @@ export type MyEntryView = {
   createdAt: string;
   place: number | null;
   giveaway: Giveaway;
+  sponsor: BrandSponsorView | null;
 };
 
 async function signPhotoPaths(photos: GiveawayPhoto[]): Promise<Map<string, string>> {
@@ -129,16 +132,50 @@ async function hydrate(
     entryCounts(giveaways.map((giveaway) => giveaway.id)),
   ]);
 
+  const sponsors = await loadBrandsById(
+    giveaways.flatMap((giveaway) => (giveaway.sponsor_brand_id ? [giveaway.sponsor_brand_id] : [])),
+  );
+
   return giveaways.map((giveaway) => ({
     ...giveaway,
     photos: photos.get(giveaway.id) ?? [],
     entryCount: counts.get(giveaway.id) ?? 0,
     host: hosts.get(giveaway.id) ?? null,
+    sponsor: giveaway.sponsor_brand_id ? (sponsors.get(giveaway.sponsor_brand_id) ?? null) : null,
   }));
 }
 
 function rowsOf(data: Giveaway[] | null): Giveaway[] {
   return data ?? [];
+}
+
+export async function listBrandGiveaways(
+  brandId: string,
+  includeDrafts: boolean,
+): Promise<GiveawayWithPhotos[]> {
+  await connection();
+  const supabase = await createClient();
+  let query = supabase.from("giveaways").select(GIVEAWAY_COLUMNS).eq("sponsor_brand_id", brandId);
+  if (!includeDrafts) {
+    query = query.neq("status", "draft");
+  }
+
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(100);
+  if (error) {
+    throw new Error("Could not load sponsored giveaways.");
+  }
+
+  const rows = rowsOf(data as Giveaway[] | null);
+  const hosts = new Map<string, GiveawayHost | null>();
+  if (includeDrafts) {
+    return hydrate(rows, hosts);
+  }
+  await Promise.all(
+    rows.map(async (row) => {
+      hosts.set(row.id, await publicHost(row.id));
+    }),
+  );
+  return hydrate(rows, hosts);
 }
 
 export async function listPublicGiveaways(): Promise<GiveawayWithPhotos[]> {
@@ -335,6 +372,10 @@ export async function listMyEntries(userId: string): Promise<MyEntryView[]> {
     placeByGiveaway.set(winner.giveaway_id as string, winner.place as number);
   }
 
+  const sponsors = await loadBrandsById(
+    [...byId.values()].flatMap((giveaway) => (giveaway.sponsor_brand_id ? [giveaway.sponsor_brand_id] : [])),
+  );
+
   return rows.flatMap((row) => {
     const giveaway = byId.get(row.giveaway_id as string);
     if (!giveaway) {
@@ -346,6 +387,7 @@ export async function listMyEntries(userId: string): Promise<MyEntryView[]> {
         createdAt: row.created_at as string,
         place: placeByGiveaway.get(giveaway.id) ?? null,
         giveaway,
+        sponsor: giveaway.sponsor_brand_id ? (sponsors.get(giveaway.sponsor_brand_id) ?? null) : null,
       },
     ];
   });

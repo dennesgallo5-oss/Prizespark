@@ -5,6 +5,7 @@ import { EnterGiveawayForm, RunDrawForm } from "@/components/giveaway-actions";
 import { GiveawayPreviewNotice } from "@/components/giveaway-notice";
 import { GiveawayRules } from "@/components/giveaway-rules";
 import { PageFallback } from "@/components/page-fallback";
+import { SponsoredBy } from "@/components/sponsored-by";
 import { StatusPill } from "@/components/status-pill";
 import { VerifiedHost } from "@/components/verified-host";
 import { VerifyDraw } from "@/components/verify-draw";
@@ -57,8 +58,13 @@ async function GiveawayDetail({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="text-3xl font-semibold text-paper">{giveaway.title}</h1>
         <StatusPill status={phase} />
       </div>
+      {giveaway.sponsor ? <SponsoredBy sponsor={giveaway.sponsor} /> : null}
       {giveaway.host ? (
-        <VerifiedHost name={giveaway.host.displayName} verified={giveaway.host.verified} />
+        <VerifiedHost
+          name={giveaway.host.displayName}
+          verified={giveaway.host.verified}
+          showUnverifiedNote={!giveaway.sponsor}
+        />
       ) : (
         <p className="mt-2 text-sm text-mist">Host name unavailable.</p>
       )}

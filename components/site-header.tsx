@@ -26,6 +26,9 @@ function SignedOutLinks() {
       <Link href="/giveaways" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Giveaways
       </Link>
+      <Link href="/brands" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        Brands
+      </Link>
       <Link href="/listings" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Listings
       </Link>
@@ -62,6 +65,9 @@ async function HeaderLinks() {
       <Link href="/giveaways" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Giveaways
       </Link>
+      <Link href="/brands" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+        Brands
+      </Link>
       <Link href="/listings" className="rounded-full px-4 py-2 text-mist hover:text-paper">
         Listings
       </Link>
@@ -70,14 +76,24 @@ async function HeaderLinks() {
           Apply to sell
         </Link>
       ) : null}
+      {role === "buyer" ? (
+        <Link href="/brand/apply" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+          Apply as a brand
+        </Link>
+      ) : null}
       {role === "seller" ? (
         <Link href="/sell" className="rounded-full px-4 py-2 text-mist hover:text-paper">
           Your listings
         </Link>
       ) : null}
-      {role === "seller" ? (
+      {role === "seller" || role === "brand" ? (
         <Link href="/host" className="rounded-full px-4 py-2 text-mist hover:text-paper">
           Your giveaways
+        </Link>
+      ) : null}
+      {role === "brand" ? (
+        <Link href="/brand" className="rounded-full px-4 py-2 text-mist hover:text-paper">
+          Your brand
         </Link>
       ) : null}
       <Link href="/bids" className="rounded-full px-4 py-2 text-mist hover:text-paper">

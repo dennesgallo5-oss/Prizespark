@@ -15,6 +15,8 @@ const labels: Record<string, string> = {
   won: "Won (simulated)",
   reserve_not_met: "Reserve not met",
   no_bids: "No bids",
+  verified: "Verified",
+  removed: "Removed",
 };
 
 const styles: Record<string, string> = {
@@ -34,6 +36,8 @@ const styles: Record<string, string> = {
   won: "border-electric-400/50 text-electric-300",
   reserve_not_met: "border-orange-400/60 text-orange-300",
   no_bids: "border-mist-dim/40 text-mist",
+  verified: "border-electric-400/50 text-electric-300",
+  removed: "border-mist-dim/40 text-mist",
 };
 
 export function StatusPill({ status }: { status: string }) {

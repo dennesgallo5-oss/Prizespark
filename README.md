@@ -9,13 +9,14 @@ The orange bar on every page says the same thing: simulated data, no real money 
 - Create an account with an email and a password
 - Sign in and sign out
 - Browse published listings and published giveaways without an account
-- As a buyer: apply to sell, see the status, and update the application when an administrator asks for more information. Enter a published giveaway once, for free, while it is open. Place a simulated bid on an auction that is still open
-- As an administrator: review applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller, and the decision is written to the activity log. You can also remove seller status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner
-- As a seller: create a listing, save it as a draft, add photos, publish it, and take it down again. You can turn one of your published listings into a sample auction. You can also host a sample giveaway: save a draft, add prize photos, and publish it. Publishing a giveaway locks the rules. An auction’s terms lock when the first bid is placed
+- As a buyer: apply to sell, or apply as a brand. See the status, and update the application when an administrator asks for more information. Enter a published giveaway once, for free, while it is open. Place a simulated bid on an auction that is still open
+- As an administrator: review seller applications and brand applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller or a brand, and the decision is written to the activity log. You can also remove seller status or brand status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner. The brands list is read-only
+- As a seller: create a listing, save it as a draft, add photos, publish it, and take it down again. You can turn one of your published listings into a sample auction. You can also host a sample giveaway: save a draft, add prize photos, and publish it. Publishing a giveaway locks the rules. An auction’s terms lock when the first bid is placed. A seller cannot put a brand name on a giveaway
+- As a brand: host a sponsored giveaway yourself. The page always says “Sponsored by” with your company name and logo. You cannot take that label off, and you cannot sponsor someone else’s giveaway
 
-A person cannot change their own role. The database rejects that, even if someone tampers with the page. The only way to become a seller in the app is an approved application. An administrator can still set someone back to buyer, and that change is written to the activity log in the same step. Publishing a listing or a giveaway is rejected by the database unless the account’s role is seller.
+A person cannot change their own role. The database rejects that, even if someone tampers with the page. The only way to become a seller in the app is an approved seller application. The only way to become a brand is an approved brand application. An administrator can set a seller or a brand back to buyer, and that change is written to the activity log in the same step. Publishing a listing is rejected by the database unless the account’s role is seller. A seller can publish an ordinary giveaway. A verified brand can publish a sponsored giveaway that it hosts itself. Anyone else is rejected, including a pending, rejected, or removed brand.
 
-The activity log records sign-ups, role changes, application decisions, listing publish or unpublish, auction bids, auction settlements, giveaway publish, entries, draws, and cancellations. Rows can be added. They cannot be edited or deleted, including by an administrator. Each row stores a fingerprint of the previous row (a hash chain) so a quiet edit can be spotted. The admin page says whether that chain is intact.
+The activity log records sign-ups, role changes, seller and brand application decisions, brand removal, listing publish or unpublish, auction bids, auction settlements, giveaway publish, sponsored giveaway creation, entries, draws, and cancellations. Rows can be added. They cannot be edited or deleted, including by an administrator. Each row stores a fingerprint of the previous row (a hash chain) so a quiet edit can be spotted. The admin page says whether that chain is intact.
 
 Listings have a title, description, category, condition, and photos. They do not have a price. A sample auction can be attached to a published listing. Its bids are simulated dollars. Giveaways have a prize description, photos, start and end times, eligibility, an optional entry limit, a winner count, and cancellation rules. Entry is free. There is no payment.
 
@@ -35,13 +36,13 @@ These later ideas are **not** in this preview, and the site does not claim they 
 
 These checks were run on a local Supabase stack (Postgres, Auth, Storage, and the API) and the Next.js production build. All of them passed:
 
-- **54 automated tests, 0 failures.** They cover the earlier sign-in, role, application, listing, and giveaway checks, and the auction checks: a low bid is rejected; a bid after the end time is rejected; a seller cannot bid on their own auction; the starting bid, minimum raise, end time, and reserve cannot change after the first bid; the reserve amount is not readable by a visitor, another buyer, another seller, an administrator, or the service key; two bids at the same next amount cannot both be accepted; settlement runs only after the end and only once; a reserve that is not met leaves no winner; the highest bid wins when the reserve is met; an administrator cannot change bids or winners; and the activity-log chain stays intact. The same run includes the public page checks.
+- **63 automated tests, 0 failures.** They cover the earlier sign-in, role, application, listing, giveaway, and auction checks, and the brand checks: an unverified buyer, a pending applicant, a rejected applicant, and a removed brand cannot publish a sponsored giveaway; a seller cannot set a sponsor; a brand cannot attach its name to someone else’s giveaway or remove the label; a sponsored draw uses the same seed check and an administrator still cannot change winners or entries; brand decisions are in the activity log; and the activity-log chain stays intact. The same run includes the public page checks, including the Sponsored by label and a brand page that lists only that brand’s campaigns.
 - **Lint** (`npm run lint`) passed.
 - **Typecheck** (`npm run typecheck`) passed.
 - **Production build** (`npm run build`) passed.
-- **In the browser**, against the running production site and the fake local accounts: the home page shows the orange preview notice, the logo, and says nothing on the site is live or legally approved. The auctions page lists the navy desk lamp, the orange tote, and the blue headphones. Each card shows the high bid on one line and “Seller: Ben Seller (fake)” on the next. The lamp page shows the terms before the bid box, a countdown, bid history by display name, and “Reserve not met,” and it does not show the reserve amount. Ada signed in and placed a simulated bid of $18.00. The page said the bid could not be taken back and that no real money moved, the high bid became $18.00, and My bids listed it. The tote page says Ada won with $18.00 and that no payment was taken. The headphones page says the reserve was not met, there is no winner, and the highest bid was $30.00. Finished auctions say bidding is closed. At a 390-pixel-wide window the auction cards stack, the orange bar wraps, and the titles stay visible. Ben’s listings page shows the three auctions with his reserve amounts ($40.00, $15.00, and $80.00) and the white kettle’s “Auction this listing” form, including the note that buyers do not see the reserve amount. That form was not submitted. Casey’s auction list is a table with no control for changing a bid or picking a winner, and it does not show a reserve amount. The public giveaways page was loaded by the automated route check. The giveaway draw was not clicked again in this pass.
+- **In the browser**, against the running production site and the fake local accounts: Ada’s brand application form asks for a company name, a website, and one logo, and the orange preview bar is on the page. Casey’s Brands tab shows Quinn Pending Goods as pending, with the logo and the approve, reject, and ask-for-more-information controls. Those controls were not clicked. The Brightline blue bottle page shows “Sponsored by Brightline Test Co.” with the logo, and it says this is not a legally approved promotion. The Brightline brand page shows the verified badge, the website, the live blue bottle giveaway, and the drawn orange cap giveaway. It does not list Ben’s navy mug. At a 390-pixel-wide window the sponsored giveaway title, the Sponsored by label, and the orange bar stay readable and the navigation wraps.
 
-The six route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 54 passing tests above were counted. Without the site running, 48 tests pass and 6 are skipped.
+The seven route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 63 passing tests above were counted. Without the site running, 56 tests pass and 7 are skipped.
 
 ## How to run it on your computer
 
@@ -85,8 +86,10 @@ npm run seed
 | ben.seller@example.test | Seller | Four published listings, one draft, and three sample auctions |
 | casey.admin@example.test | Administrator | Can review applications. Auction view is read-only |
 | riley.applicant@example.test | Buyer | A pending seller application. Has sample bids |
+| morgan.brand@example.test | Brand | Brightline Test Co. at https://brightline.example.test. One live sponsored giveaway and one drawn sponsored giveaway |
+| quinn.applicant@example.test | Buyer | A pending brand application for Quinn Pending Goods |
 
-Ben also hosts two sample giveaways. One is open. One has ended and is ready for the draw. Ada and Riley each have one entry in both. The sample auctions are the navy desk lamp (still open, reserve not met), the orange tote (ended, reserve met, Ada marked as the winner), and the blue headphones (ended, reserve not met, no winner). The white kettle has no auction yet. Sign in as Casey to open the Admin page. Sign in as Ben to edit listings and giveaways. These are not real people. The sample listings are not for sale, the bids are simulated, and the sample giveaways are not real prizes.
+Ben also hosts two sample giveaways. One is open. One has ended and is ready for the draw. Ada and Riley each have one entry in both. The sample auctions are the navy desk lamp (still open, reserve not met), the orange tote (ended, reserve met, Ada marked as the winner), and the blue headphones (ended, reserve not met, no winner). The white kettle has no auction yet. Morgan hosts two sponsored giveaways for Brightline Test Co. One is open. One has been drawn. Sign in as Casey to open the Admin page, including the Brands tab. Sign in as Ben to edit listings and giveaways. Sign in as Morgan to see the sponsored giveaways. These are not real people or real companies. The sample listings are not for sale, the bids are simulated, and the sample giveaways are not real prizes.
 
 To run the automated checks yourself, with the local stack already started:
 
@@ -108,7 +111,8 @@ Do this only when you want the preview somewhere other than your own computer. S
    - `supabase/migrations/20251130120000_marketplace.sql`
    - `supabase/migrations/20251130200000_giveaways.sql`
    - `supabase/migrations/20251201120000_auctions.sql`
-3. Storage is created by the later files (private `listing-photos` and `giveaway-photos` buckets, images only, 5 MB each).
+   - `supabase/migrations/20251201180000_brands.sql`
+3. Storage is created by the later files (private `listing-photos`, `giveaway-photos`, and `brand-logos` buckets, images only, 5 MB each).
 4. In Project Settings → API, copy the project URL and the **anon** key.
 5. On the computer or host that runs the website, create `.env.local` (or the host’s secret settings) using `.env.example`:
    - `NEXT_PUBLIC_SUPABASE_URL` — the project URL
@@ -153,6 +157,12 @@ The anon key is meant to be public. It is safe only because the database rules (
 - Email and password are the only way to sign in.
 - A new account is always a buyer. The first administrator is created by the local seed script, or by the SQL snippet above. There is no “make me an admin” button.
 - A verified seller is an account whose role is seller. Approving an application is the only way the website grants that role. The local seed script still creates Ben as a seller directly, the same way it creates the administrator, because those accounts exist only on your computer. The old people-list control that could set any role is gone. An administrator can remove seller status, and that change is logged. This preview still allows only one application per person, so removing seller status does not open a new application.
+- A brand is a fourth role, separate from buyer, seller, and administrator. One account cannot be both a seller and a brand. Approving a brand application is the only way the website grants that role. The local seed script creates Morgan the same way it creates Ben, through the approval function, and only on this computer.
+- A buyer may send both a seller application and a brand application. Approving one succeeds only while the account is still a buyer, so the other application then stays pending and cannot be approved. An administrator account cannot be approved as a brand.
+- Brand applications follow the seller rules: one per person, a rejected application cannot be sent again, and the person can edit it only after an administrator asks for more information. Approval also requires a logo.
+- A removed brand’s public page stays up, without the verified badge, so old campaigns still have a home. The brand drops off the public brands list. Already published campaigns stay published, and the Sponsored by label stays. The person cannot publish another one.
+- A sponsored giveaway is an ordinary giveaway whose host is that verified brand. The database sets the sponsor link. A seller’s giveaway has no sponsor. The link cannot be changed after the giveaway is created.
+- The Sponsored by label is shown on the giveaway page, on giveaway cards, and in the other giveaway lists. It is not a switch the brand can turn off.
 - One application per person. A rejected application cannot be sent again. The person can edit and resubmit only when an administrator asked for more information.
 - Contact information is one text box (an email, a phone number, or both). No identity documents are collected.
 - Categories are Electronics, Home, Fashion, Sports, Collectibles, and Other. Condition is New, Like new, Good, Fair, or Poor.
@@ -205,13 +215,13 @@ This is not legal advice.
 
 ## How the code is organized
 
-- `app/` — pages (home, listings, auctions, giveaways, sign in, create account, your account, your bids, your entries, apply to sell, seller tools, admin)
-- `components/` — shared pieces such as the header, footer, forms, listing cards, auction terms, and giveaway rules
-- `server/` — sign-in actions, listing actions, auction actions, giveaway actions, and the reads. These run on the server.
+- `app/` — pages (home, listings, auctions, giveaways, brands, sign in, create account, your account, your bids, your entries, apply to sell, apply as a brand, seller tools, admin)
+- `components/` — shared pieces such as the header, footer, forms, listing cards, auction terms, giveaway rules, and the Sponsored by label
+- `server/` — sign-in actions, listing actions, auction actions, giveaway actions, brand actions, and the reads. These run on the server.
 - `lib/supabase/` — the connection to Supabase. The browser never receives the service role key.
 - `lib/draw-algorithm.mjs` — the same draw arithmetic the database uses, so a check can recompute the winners
 - `lib/money.ts` — turns simulated cents into a dollar amount for the page
-- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, and auction locks
-- `scripts/seed.mjs` — fake local accounts, one pending application, sample listings, three sample auctions, and two sample giveaways
+- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, auction locks, and brand rules
+- `scripts/seed.mjs` — fake local accounts, one pending seller application, one pending brand application, sample listings, three sample auctions, two sample giveaways, and two sponsored giveaways
 - `scripts/verify-draw.mjs` — recomputes a draw from a revealed seed and the entry ids
-- `tests/` — automated checks for sign-in, database rules, listings, photos, giveaways, auctions, and the public pages
+- `tests/` — automated checks for sign-in, database rules, listings, photos, giveaways, auctions, brands, and the public pages

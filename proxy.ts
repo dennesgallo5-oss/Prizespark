@@ -11,6 +11,8 @@ export async function proxy(request: NextRequest) {
       path.startsWith("/account") ||
       path.startsWith("/admin") ||
       path.startsWith("/sell") ||
+      path === "/brand" ||
+      path.startsWith("/brand/") ||
       path.startsWith("/host") ||
       path.startsWith("/entries") ||
       path.startsWith("/bids") ||

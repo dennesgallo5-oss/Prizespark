@@ -7,9 +7,10 @@ import { GiveawayPhotoManager } from "@/components/giveaway-photo-form";
 import { GiveawayPreviewNotice } from "@/components/giveaway-notice";
 import { GiveawayRules } from "@/components/giveaway-rules";
 import { PageFallback } from "@/components/page-fallback";
+import { SponsoredBy } from "@/components/sponsored-by";
 import { StatusPill } from "@/components/status-pill";
 import { giveawayPhase } from "@/lib/giveaway";
-import { requireSeller } from "@/server/auth/session";
+import { requireGiveawayHost } from "@/server/auth/session";
 import { getHostGiveaway } from "@/server/data/giveaways";
 import { isUuid } from "@/server/validation";
 
@@ -30,7 +31,7 @@ export default function EditGiveawayPage({
 }
 
 async function EditGiveaway({ params }: { params: Promise<{ id: string }> }) {
-  const session = await requireSeller();
+  const session = await requireGiveawayHost();
   const { id } = await params;
   if (!isUuid(id)) {
     notFound();
@@ -56,6 +57,7 @@ async function EditGiveaway({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="text-3xl font-semibold text-paper">{locked ? giveaway.title : "Edit giveaway"}</h1>
         <StatusPill status={phase} />
       </div>
+      {giveaway.sponsor ? <SponsoredBy sponsor={giveaway.sponsor} /> : null}
       <p className="mt-2 text-mist">
         {locked
           ? "The rules are locked. You can still cancel a published giveaway if the published rules allow it."
@@ -65,7 +67,14 @@ async function EditGiveaway({ params }: { params: Promise<{ id: string }> }) {
         {locked ? (
           <GiveawayRules giveaway={giveaway} entryCount={giveaway.entryCount} />
         ) : (
-          <GiveawayForm giveaway={giveaway} />
+          <GiveawayForm
+            giveaway={giveaway}
+            sponsorNote={
+              giveaway.sponsor
+                ? `Sponsored by ${giveaway.sponsor.companyName}. This label cannot be removed.`
+                : undefined
+            }
+          />
         )}
       </div>
       <section className="mt-6 rounded-3xl border border-white/10 bg-navy-900 p-6">

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { GiveawayForm } from "@/components/giveaway-form";
 import { GiveawayPreviewNotice } from "@/components/giveaway-notice";
 import { PageFallback } from "@/components/page-fallback";
-import { requireSeller } from "@/server/auth/session";
+import { requireGiveawayHost } from "@/server/auth/session";
+import { getBrandForUser } from "@/server/data/brands";
 
 export const metadata = {
   title: "New giveaway",
@@ -18,7 +19,11 @@ export default function NewGiveawayPage() {
 }
 
 async function NewGiveawayScreen() {
-  await requireSeller();
+  const session = await requireGiveawayHost();
+  const brand = session.profile?.role === "brand" ? await getBrandForUser(session.userId) : null;
+  const sponsorNote = brand
+    ? `This giveaway will be labeled Sponsored by ${brand.company_name}. The label is added for you and cannot be removed.`
+    : undefined;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
@@ -34,7 +39,7 @@ async function NewGiveawayScreen() {
         <GiveawayPreviewNotice />
       </div>
       <div className="mt-8 rounded-3xl border border-white/10 bg-navy-900 p-6">
-        <GiveawayForm />
+        <GiveawayForm sponsorNote={sponsorNote} />
       </div>
     </div>
   );
