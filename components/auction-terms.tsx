@@ -1,3 +1,4 @@
+import { BuyerFeeNote } from "@/components/buyer-fee-note";
 import { auctionPhase, minimumNextBidCents, reserveLabel } from "@/lib/auction";
 import { formatUtc } from "@/lib/giveaway";
 import { formatSimulatedMoney } from "@/lib/money";
@@ -18,7 +19,10 @@ export function AuctionTerms({
   return (
     <div className="rounded-3xl border border-white/10 bg-navy-900 p-6">
       <h2 className="text-lg font-semibold text-paper">Auction terms</h2>
-      <p className="mt-2 text-sm leading-6 text-mist">
+      <div className="mt-3">
+        <BuyerFeeNote />
+      </div>
+      <p className="mt-3 text-sm leading-6 text-mist">
         These are simulated bids. Nothing here is a real sale, and this is not a legally approved
         auction. A bid cannot be taken back. Terms lock after the first bid.
       </p>

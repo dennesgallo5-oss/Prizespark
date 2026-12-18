@@ -74,6 +74,12 @@ async function AdminScreen() {
         >
           Rewards and supply
         </Link>
+        <Link
+          href="/admin/commission"
+          className="inline-flex text-sm font-semibold text-electric-300 hover:text-electric-400"
+        >
+          Commission
+        </Link>
       </div>
 
       <section className="mt-8">
@@ -230,6 +236,8 @@ const actionLabels: Record<string, string> = {
   "giveaway.create": "Sponsored giveaway created",
   "spk.issue": "Simulated SPK issued",
   "spk.rule.update": "Reward rule changed",
+  "commission.rate.update": "Seller commission rate changed",
+  "commission.record": "Simulated commission recorded",
 };
 
 function actionLabel(action: string): string {

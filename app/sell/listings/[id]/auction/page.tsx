@@ -8,6 +8,7 @@ import { StatusPill } from "@/components/status-pill";
 import { auctionPhase } from "@/lib/auction";
 import { requireSeller } from "@/server/auth/session";
 import { getAuctionForListing, getOwnReserveCents } from "@/server/data/auctions";
+import { readPlatformCommissionBps } from "@/server/data/commission";
 import { getOwnListing } from "@/server/data/listings";
 import { isUuid } from "@/server/validation";
 
@@ -41,6 +42,7 @@ async function AuctionListing({ params }: { params: Promise<{ id: string }> }) {
 
   const auction = await getAuctionForListing(listing.id);
   const reserveCents = auction ? await getOwnReserveCents(auction.id) : null;
+  const commissionBps = auction ? auction.commission_bps : await readPlatformCommissionBps();
   const editable = auction !== null && !auction.terms_locked && auctionPhase(auction) === "bidding";
 
   return (
@@ -75,6 +77,8 @@ async function AuctionListing({ params }: { params: Promise<{ id: string }> }) {
             listingId={listing.id}
             auction={auction ?? undefined}
             reserveCents={reserveCents}
+            commissionBps={commissionBps}
+            commissionLocked={auction !== null}
           />
         </div>
       )}
