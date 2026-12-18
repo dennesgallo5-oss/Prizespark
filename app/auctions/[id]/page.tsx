@@ -191,15 +191,15 @@ function Result({
 
   let body = "This auction is settled.";
   if (auction.outcome === "won" && auction.winner_name && auction.high_bid_cents !== null) {
-    body = `${auction.winner_name} won with ${formatSimulatedMoney(auction.high_bid_cents)}. The result is marked won. No payment was taken, and no commission was calculated.`;
+    body = `${auction.winner_name} won with ${formatSimulatedMoney(auction.high_bid_cents)}. The result is marked won. Buyers pay $0 in PrizeSpark platform fees. A simulated seller commission is recorded from the rate locked when the auction was created. No real payment was taken.`;
   } else if (auction.outcome === "reserve_not_met") {
     const high =
       auction.high_bid_cents === null
         ? "There were no bids."
         : `The highest bid was ${formatSimulatedMoney(auction.high_bid_cents)}.`;
-    body = `Reserve not met. There is no winner. ${high} The reserve amount stays hidden.`;
+    body = `Reserve not met. There is no winner. ${high} The reserve amount stays hidden. No commission is recorded.`;
   } else if (auction.outcome === "no_bids") {
-    body = "No bids. There is no winner.";
+    body = "No bids. There is no winner. No commission is recorded.";
   }
 
   return (

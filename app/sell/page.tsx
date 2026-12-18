@@ -1,28 +1,56 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { PageFallback } from "@/components/page-fallback";
+import { SellerEarnings } from "@/components/seller-earnings";
 import { StatusPill } from "@/components/status-pill";
 import { auctionPhase, reserveLabel } from "@/lib/auction";
 import { formatSimulatedMoney } from "@/lib/money";
 import { listingCategoryLabel, listingConditionLabel } from "@/lib/types";
 import { requireSeller } from "@/server/auth/session";
 import { listOwnReserves, listSellerAuctions } from "@/server/data/auctions";
+import { listCommissionRecords, readCommissionSummary } from "@/server/data/commission";
 import { listOwnListings } from "@/server/data/listings";
 
 export const metadata = {
   title: "Your listings",
 };
 
-export default function SellerDashboardPage() {
+export default function SellerDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<PageFallback title="Your listings" />}>
-      <SellerDashboard />
+      <SellerDashboard searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function SellerDashboard() {
+async function SellerDashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const tab = params.tab === "earnings" ? "earnings" : "listings";
   const session = await requireSeller();
+
+  if (tab === "earnings") {
+    const [summary, rows] = await Promise.all([
+      readCommissionSummary(),
+      listCommissionRecords(),
+    ]);
+
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <DashboardTabs tab={tab} />
+        <h1 className="mt-6 text-3xl font-semibold text-paper">Earnings</h1>
+        <SellerEarnings summary={summary} rows={rows} />
+      </div>
+    );
+  }
+
   const [listings, auctions, reserves] = await Promise.all([
     listOwnListings(session.userId),
     listSellerAuctions(session.userId),
@@ -32,7 +60,8 @@ async function SellerDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <DashboardTabs tab={tab} />
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-semibold text-paper">Your listings</h1>
           <p className="mt-2 max-w-3xl text-mist">
@@ -153,6 +182,32 @@ async function SellerDashboard() {
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+function DashboardTabs({ tab }: { tab: "listings" | "earnings" }) {
+  const tabClass = (active: boolean) =>
+    `rounded-full px-4 py-2 text-sm font-semibold ${
+      active ? "bg-electric-500 text-navy-950" : "border border-white/15 text-paper"
+    }`;
+
+  return (
+    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Seller dashboard">
+      <Link
+        href="/sell"
+        className={tabClass(tab === "listings")}
+        aria-current={tab === "listings" ? "page" : undefined}
+      >
+        Listings
+      </Link>
+      <Link
+        href="/sell?tab=earnings"
+        className={tabClass(tab === "earnings")}
+        aria-current={tab === "earnings" ? "page" : undefined}
+      >
+        Earnings
+      </Link>
     </div>
   );
 }

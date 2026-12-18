@@ -245,6 +245,7 @@ export type Auction = {
   winner_id: string | null;
   winner_name: string | null;
   settled_at: string | null;
+  commission_bps: number;
   created_at: string;
   updated_at: string;
 };
@@ -332,3 +333,24 @@ export type SpkLedgerEntry = {
 export function isSpkRewardAction(value: unknown): value is SpkRewardAction {
   return typeof value === "string" && (SPK_REWARD_ACTIONS as readonly string[]).includes(value);
 }
+
+export type CommissionSummary = {
+  grossCents: number;
+  commissionCents: number;
+  sellerNetCents: number;
+  recordCount: number;
+};
+
+export type CommissionRecordView = {
+  id: string;
+  auctionId: string;
+  listingTitle: string;
+  sellerName: string | null;
+  buyerName: string | null;
+  grossAmountCents: number;
+  commissionBps: number;
+  commissionAmountCents: number;
+  sellerNetCents: number;
+  buyerFeeCents: number;
+  createdAt: string;
+};
