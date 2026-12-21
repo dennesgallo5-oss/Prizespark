@@ -25,6 +25,7 @@ const AUCTION_COLUMNS = [
   "winner_id",
   "winner_name",
   "settled_at",
+  "commission_bps",
   "created_at",
   "updated_at",
 ].join(", ");

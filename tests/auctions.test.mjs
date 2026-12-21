@@ -61,6 +61,15 @@ describe("auctions", { concurrency: false }, () => {
     try {
       await db.query("begin");
       try {
+        await db.query("alter table public.commission_records disable trigger user");
+        await db.query(
+          `delete from public.commission_records
+           where seller_id = any($1::uuid[])
+              or buyer_id = any($1::uuid[])
+              or auction_id in (select id from public.auctions where seller_id = any($1::uuid[]))`,
+          [userIds],
+        );
+        await db.query("alter table public.commission_records enable trigger user");
         await db.query("alter table public.bids disable trigger user");
         await db.query("alter table public.auction_reserves disable trigger user");
         await db.query("alter table public.auctions disable trigger user");

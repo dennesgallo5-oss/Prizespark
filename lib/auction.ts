@@ -101,6 +101,11 @@ export function asAuction(row: Record<string, unknown>): Auction | null {
     return null;
   }
 
+  const commissionBps = asInt(row.commission_bps);
+  if (commissionBps === null || commissionBps < 0 || commissionBps > 5000) {
+    return null;
+  }
+
   return {
     id: row.id,
     listing_id: row.listing_id,
@@ -121,6 +126,7 @@ export function asAuction(row: Record<string, unknown>): Auction | null {
     winner_id: typeof row.winner_id === "string" ? row.winner_id : null,
     winner_name: typeof row.winner_name === "string" ? row.winner_name : null,
     settled_at: typeof row.settled_at === "string" ? row.settled_at : null,
+    commission_bps: commissionBps,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };

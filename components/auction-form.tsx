@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { FormNotice, TextField } from "@/components/text-field";
 import { SubmitButton } from "@/components/submit-button";
+import { SellerCommissionNotice } from "@/components/seller-commission-notice";
 import { centsToMoneyInput } from "@/lib/money";
 import { toUtcDateTimeLocal } from "@/lib/giveaway";
 import type { Auction, FormState } from "@/lib/types";
@@ -12,10 +13,14 @@ export function AuctionForm({
   listingId,
   auction,
   reserveCents,
+  commissionBps,
+  commissionLocked = false,
 }: {
   listingId: string;
   auction?: Auction;
   reserveCents?: number | null;
+  commissionBps: number;
+  commissionLocked?: boolean;
 }) {
   const [state, formAction] = useActionState<FormState | undefined, FormData>(saveAuction, undefined);
 
@@ -61,10 +66,12 @@ export function AuctionForm({
         defaultValue={typeof reserveCents === "number" ? centsToMoneyInput(reserveCents) : undefined}
         error={state?.fieldErrors?.reserve}
       />
+      <SellerCommissionNotice commissionBps={commissionBps} locked={commissionLocked} />
       <div className="rounded-2xl border border-white/10 bg-navy-950 px-4 py-3 text-sm leading-6 text-mist">
         Buyers will see the starting bid, the minimum raise, the end time, and whether a reserve
         exists. They will not see the reserve amount. The first bid locks every term, including the
-        reserve. Bids use simulated money and cannot be taken back.
+        reserve. The seller commission percentage locks when the auction is created, even before
+        the first bid. Bids use simulated money and cannot be taken back.
       </div>
       <FormNotice error={state?.error} message={state?.message} />
       <SubmitButton pendingLabel="Saving…">{auction ? "Save terms" : "Start auction"}</SubmitButton>

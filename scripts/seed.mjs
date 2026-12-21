@@ -293,6 +293,7 @@ for (const person of people) {
 }
 console.log("Ben also has four published sample listings and one draft. They are not for sale.");
 console.log("Three of them have sample auctions: one still open, one settled with the reserve met, and one settled with the reserve not met.");
+console.log("The sold auction has one simulated commission record. The reserve-not-met auction has none. Buyers pay $0 in platform fees.");
 console.log("The white kettle has no auction yet. Bids are simulated.");
 console.log("Ben hosts a live sample giveaway and an ended sample giveaway that is ready to draw.");
 console.log("Ada and Riley each have an entry in both. These are not real prizes.");
@@ -666,10 +667,12 @@ async function ensureAuction(sellerId, sample, bidders) {
 
   const existing = await db.query("select id from public.auctions where listing_id = $1", [listingId]);
   if (existing.rows[0]) {
+    await ensureSampleCommission(existing.rows[0].id, sample);
     return existing.rows[0].id;
   }
 
   const endsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+  let auctionId;
 
   await db.query("begin");
   try {
@@ -679,7 +682,7 @@ async function ensureAuction(sellerId, sample, bidders) {
       "select public.create_auction($1, $2, $3, $4, $5) as id",
       [listingId, sample.starting, sample.increment, endsAt, sample.reserve],
     );
-    const auctionId = created.rows[0].id;
+    auctionId = created.rows[0].id;
 
     for (const bid of sample.bids) {
       await setJwt(bidders[bid.who]);
@@ -707,7 +710,69 @@ async function ensureAuction(sellerId, sample, bidders) {
     }
 
     await db.query("commit");
-    return auctionId;
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  }
+
+  await ensureSampleCommission(auctionId, sample);
+  return auctionId;
+}
+
+async function ensureSampleCommission(auctionId, sample) {
+  const auction = await db.query(
+    `select status, outcome, commission_bps, high_bid_cents
+     from public.auctions
+     where id = $1`,
+    [auctionId],
+  );
+  const row = auction.rows[0];
+  if (!row) {
+    throw new Error(`Sample auction missing: ${sample.listingTitle}`);
+  }
+  if (row.commission_bps === null || row.commission_bps === undefined) {
+    throw new Error(`Sample auction ${sample.listingTitle} has no locked commission rate.`);
+  }
+
+  await db.query("begin");
+  try {
+    await db.query("select set_config('prizespark.allow_seed', '1', true)");
+    if (row.outcome === "won") {
+      await db.query("select public.write_commission_for_auction($1)", [auctionId]);
+    }
+
+    const records = await db.query(
+      `select gross_amount_cents, commission_bps, commission_amount_cents, seller_net_cents, buyer_fee_cents
+       from public.commission_records
+       where auction_id = $1`,
+      [auctionId],
+    );
+    const expected = row.outcome === "won" ? 1 : 0;
+    if (records.rows.length !== expected) {
+      throw new Error(
+        `${sample.listingTitle} should have ${expected} simulated commission record(s), found ${records.rows.length}.`,
+      );
+    }
+
+    if (expected === 1) {
+      const record = records.rows[0];
+      const gross = Number(record.gross_amount_cents);
+      const bps = Number(record.commission_bps);
+      const commission = Number(record.commission_amount_cents);
+      const net = Number(record.seller_net_cents);
+      const expectedCommission = Math.floor((gross * bps + 5000) / 10000);
+      if (
+        Number(record.buyer_fee_cents) !== 0 ||
+        bps !== Number(row.commission_bps) ||
+        gross !== Number(row.high_bid_cents) ||
+        commission !== expectedCommission ||
+        gross !== commission + net
+      ) {
+        throw new Error(`${sample.listingTitle} commission record does not match the locked rate.`);
+      }
+    }
+
+    await db.query("commit");
   } catch (error) {
     await db.query("rollback");
     throw error;
