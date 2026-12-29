@@ -388,6 +388,50 @@ describe("brand sponsors", { concurrency: false }, () => {
     assert.equal(owned.rows[0].count, 0);
   });
 
+  test("an administrator can only approve or reject a brand application", async () => {
+    const asked = await admin.rpc("decide_brand_application", {
+      application_id: await pendingApplicationId(ids.pending),
+      decision: "more_info",
+      reason: "Please add a clearer company description.",
+    });
+    assert.ok(asked.error);
+    assert.match(asked.error.message, /invalid application decision/i);
+
+    const stillPending = await db.query(
+      "select status, decision_reason from public.brand_applications where user_id = $1",
+      [ids.pending],
+    );
+    assert.equal(stillPending.rows[0].status, "pending");
+    assert.equal(stillPending.rows[0].decision_reason, null);
+
+    const edited = await pending
+      .from("brand_applications")
+      .update({
+        company_name: "Pending Test Co. Revised",
+        website: "https://pending-revised.example.test",
+        status: "pending",
+      })
+      .eq("user_id", ids.pending);
+    assert.ok(edited.error);
+
+    const unchanged = await db.query(
+      "select company_name, website, status from public.brand_applications where user_id = $1",
+      [ids.pending],
+    );
+    assert.equal(unchanged.rows[0].company_name, "Pending Test Co.");
+    assert.equal(unchanged.rows[0].website, "https://pending.example.test");
+    assert.equal(unchanged.rows[0].status, "pending");
+
+    await assert.rejects(
+      db.query("update public.brand_applications set status = 'more_info' where user_id = $1", [ids.pending]),
+    );
+
+    const moreInfoRows = await db.query(
+      "select count(*)::int as count from public.brand_applications where status = 'more_info'",
+    );
+    assert.equal(moreInfoRows.rows[0].count, 0);
+  });
+
   test("brand application decisions are logged and the activity chain stays intact", async () => {
     const submitted = await db.query(
       "select count(*)::int as count from public.audit_events where action = 'brand.application.submit' and after_state->>'user_id' = $1",
@@ -432,6 +476,12 @@ function draftBody(hostId, overrides = {}) {
     max_entries: overrides.max_entries === undefined ? null : overrides.max_entries,
     winner_count: overrides.winner_count ?? 1,
   };
+}
+
+async function pendingApplicationId(userId) {
+  const row = await db.query("select id from public.brand_applications where user_id = $1", [userId]);
+  assert.ok(row.rows[0], "pending brand application missing");
+  return row.rows[0].id;
 }
 
 async function submitApplication(client, userId, companyName, website) {

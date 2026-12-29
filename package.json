@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:contracts": "npm --prefix contracts test",
     "seed": "node scripts/seed.mjs",
     "env:local": "node scripts/write-local-env.mjs"
   },

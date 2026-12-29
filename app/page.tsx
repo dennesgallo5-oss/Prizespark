@@ -77,7 +77,7 @@ export default function HomePage() {
         />
         <Card
           title="Seller applications"
-          body="A buyer can apply. An administrator approves, rejects, or asks for more information before that person can publish or host."
+          body="A buyer can apply to sell. An administrator approves, rejects, or asks for more information before that person can publish or host."
         />
         <Card
           title="Simulated Spark"

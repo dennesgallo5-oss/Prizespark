@@ -1,0 +1,22 @@
+{
+  "name": "prizespark-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Spark (SPK) ERC-20 draft for Polygon Amoy testnet only. Not connected to the PrizeSpark web app.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:amoy": "hardhat run scripts/deploy.ts --network amoy"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.4.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@types/node": "^22.15.21",
+    "dotenv": "^16.5.0",
+    "hardhat": "^2.28.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  }
+}

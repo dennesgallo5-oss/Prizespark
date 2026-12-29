@@ -116,6 +116,10 @@ export const APPLICATION_STATUSES = [
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
+export const BRAND_APPLICATION_STATUSES = ["pending", "approved", "rejected"] as const;
+
+export type BrandApplicationStatus = (typeof BRAND_APPLICATION_STATUSES)[number];
+
 export type SellerApplication = {
   id: string;
   user_id: string;
@@ -144,6 +148,10 @@ export function isListingPhotoType(value: unknown): value is ListingPhotoType {
 
 export function isApplicationStatus(value: unknown): value is ApplicationStatus {
   return APPLICATION_STATUSES.some((item) => item === value);
+}
+
+export function isBrandApplicationStatus(value: unknown): value is BrandApplicationStatus {
+  return BRAND_APPLICATION_STATUSES.some((item) => item === value);
 }
 
 export function listingCategoryLabel(value: string): string {
@@ -288,7 +296,7 @@ export type BrandApplication = {
   logo_path: string | null;
   logo_content_type: string | null;
   logo_byte_size: number | null;
-  status: ApplicationStatus;
+  status: BrandApplicationStatus;
   decision_reason: string | null;
   decided_by: string | null;
   decided_at: string | null;

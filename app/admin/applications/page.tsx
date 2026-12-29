@@ -148,7 +148,7 @@ async function BrandQueue({
   return (
     <>
       <p className="mt-6 text-mist">
-        Approve, reject, or ask for more information. Approval makes that person a brand and
+        Approve or reject with a reason. Approval makes that person a brand and
         lets them host sponsored giveaways. A logo is required before approval. You cannot review
         your own application. Every decision is written to the activity log.
       </p>

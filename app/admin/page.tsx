@@ -232,6 +232,7 @@ const actionLabels: Record<string, string> = {
   "brand.application.approve": "Brand application approved",
   "brand.application.reject": "Brand application rejected",
   "brand.application.moreinfo": "Brand application needs more information",
+  "brand.application.moreinfo_cleared": "Brand more-information request cleared",
   "brand.remove": "Brand status removed",
   "giveaway.create": "Sponsored giveaway created",
   "spk.issue": "Simulated SPK issued",
