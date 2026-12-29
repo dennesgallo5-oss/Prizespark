@@ -14,7 +14,6 @@ export function BrandApplicationForm({
   logoOnly?: boolean;
 }) {
   const [state, formAction] = useActionState<FormState | undefined, FormData>(saveBrandApplication, undefined);
-  const resubmit = application?.status === "more_info";
 
   return (
     <form action={formAction} className="space-y-4" encType="multipart/form-data" noValidate>
@@ -60,7 +59,6 @@ export function BrandApplicationForm({
         />
         <p id="logo-hint" className="text-sm text-mist-dim">
           JPEG, PNG, WEBP, or GIF, up to 5 MB. One logo.
-          {resubmit ? " Leave this empty to keep the current logo." : ""}
         </p>
         {state?.fieldErrors?.logo ? (
           <p id="logo-error" className="text-sm text-orange-300">
@@ -69,8 +67,8 @@ export function BrandApplicationForm({
         ) : null}
       </div>
       <FormNotice error={state?.error} message={state?.message} />
-      <SubmitButton pendingLabel={logoOnly ? "Saving logo…" : resubmit ? "Sending…" : "Submitting…"}>
-        {logoOnly ? "Save logo" : resubmit ? "Update and resubmit" : "Submit application"}
+      <SubmitButton pendingLabel={logoOnly ? "Saving logo…" : "Submitting…"}>
+        {logoOnly ? "Save logo" : "Submit application"}
       </SubmitButton>
     </form>
   );

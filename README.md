@@ -9,8 +9,8 @@ The orange bar on every page says the same thing: simulated data, no real money 
 - Create an account with an email and a password
 - Sign in and sign out
 - Browse published listings and published giveaways without an account
-- As a buyer: apply to sell, or apply as a brand. See the status, and update the application when an administrator asks for more information. Enter a published giveaway once, for free, while it is open. Place a simulated bid on an auction that is still open
-- As an administrator: review seller applications and brand applications, approve them, reject them with a reason, or ask for more information. You cannot review your own application. Approval makes that person a seller or a brand, and the decision is written to the activity log. You can also remove seller status or brand status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner. The brands list is read-only. On Rewards and supply you can change the four simulated SPK reward amounts or turn a reward off. You cannot edit or delete a ledger row. On Commission you can see and change the seller commission percentage, from 0% to 50%. That change is written to the activity log and does not change auctions already created or commission records already written. You can read the commission records. You cannot edit or delete them
+- As a buyer: apply to sell, or apply as a brand. See the status. A seller application can be updated when an administrator asks for more information. A brand application cannot be edited after it is sent. Enter a published giveaway once, for free, while it is open. Place a simulated bid on an auction that is still open
+- As an administrator: review seller applications and brand applications. For a seller application you can approve, reject with a reason, or ask for more information. For a brand application you can only approve, or reject with a reason. You cannot review your own application. Approval makes that person a seller or a brand, and the decision is written to the activity log. You can also remove seller status or brand status. That removal is written to the log. You can read every giveaway, run a draw after it ends, or cancel one with a reason. You cannot pick the winner or edit entries. You can read auctions, but you cannot change a bid or choose a winner. The brands list is read-only. On Rewards and supply you can change the four simulated SPK reward amounts or turn a reward off. You cannot edit or delete a ledger row. On Commission you can see and change the seller commission percentage, from 0% to 50%. That change is written to the activity log and does not change auctions already created or commission records already written. You can read the commission records. You cannot edit or delete them
 - As a seller: create a listing, save it as a draft, add photos, publish it, and take it down again. You can turn one of your published listings into a sample auction. The auction form shows the seller commission percentage that will lock in when the auction is created. On Earnings you can see simulated totals and each completed sale. You can also host a sample giveaway: save a draft, add prize photos, and publish it. Publishing a giveaway locks the rules. An auction’s terms lock when the first bid is placed. The commission percentage locks when the auction is created, even before the first bid. A seller cannot put a brand name on a giveaway
 - As a brand: host a sponsored giveaway yourself. The page always says “Sponsored by” with your company name and logo. You cannot take that label off, and you cannot sponsor someone else’s giveaway
 - As anyone who is signed in: open My Wallet. The balance is simulated Spark (SPK). A small SPK pill in the top bar links there. You can earn it and look at the history. You cannot send it to someone else, buy it, sell it, or cash it out
@@ -31,20 +31,21 @@ These later ideas are **not** in this preview, and the site does not claim they 
 - A real prize promotion. The giveaways in this preview use fake prizes and say so on the page
 - A real Spark token, a blockchain, or a way to buy, sell, transfer, or cash out SPK. The wallet in this preview is simulated test tokens only
 - SparkPool
-- A test network token
+- A deployed test-network token. Draft Amoy contract code lives in `contracts/`, but nothing has been deployed, and the website wallet is not connected to a contract
 - A real identity check. Seller approval is a person reading the text that was typed into the form. Do not upload identity documents.
 
 ## What was tested
 
 These checks were run on a local Supabase stack (Postgres, Auth, Storage, and the API) and the Next.js production build. All of them passed:
 
-- **83 automated tests, 0 failures.** They cover the earlier sign-in, role, application, listing, giveaway, auction, brand, and simulated SPK checks, and the seller commission checks: the buyer fee is always $0; settling a won auction writes exactly one commission record and the cents add up using that auction’s locked rate; an auction whose reserve is not met, an auction with no bids, and a giveaway write no commission record; an administrator can change the rate, the change is written to the activity log, it applies only to auctions created afterward, and it does not change auctions already created or commission records already written; a person who is not an administrator cannot change the rate; an auction cannot get a second commission record; commission records cannot be edited or deleted, including by an administrator; a seller can read only their own records, and a buyer or a visitor cannot read them; and the activity-log chain stays intact. The same run includes the public page checks.
+- **84 automated app tests, 0 failures.** They cover the earlier sign-in, role, application, listing, giveaway, auction, brand, simulated SPK, and seller commission checks, plus a new check that a brand application can only be approved or rejected. Seller applications can still ask for more information. The same run includes the public page checks.
+- **9 contract tests, 0 failures** (`npm run test:contracts`). They check the Spark name, symbol, decimals, and 10,000,000,000 supply; that mint, burn, pause, and owner functions are not exposed; that the draft allocation sums exactly and each bucket receives the right amount; that vesting releases nothing before the cliff and the expected amounts after the cliff, midway, and at the end; and that the deploy guard rejects every chain except Amoy `80002`.
 - **Lint** (`npm run lint`) passed.
 - **Typecheck** (`npm run typecheck`) passed. The production build also runs the type checker.
 - **Production build** (`npm run build`) passed.
-- **In the browser**, against the running production site and the fake local accounts: Ben’s “Auction this listing” form for the white kettle shows “Platform seller commission: 5% — locked when you publish, charged only if the auction sells.” The orange tote auction page says buyers pay $0 in PrizeSpark platform fees. Ben’s Earnings page shows $18.00 of simulated gross sales, $0.90 of platform commission, and $17.10 of simulated net payout, with the tote row at a locked 5%. At a 390-pixel-wide window those amounts, the notice, and the tote link stay on the screen, and the page does not scroll sideways. Casey’s Commission page shows the active rate at 5%, the same simulated totals, the confirmation note, and one read-only record with a $0.00 buyer fee. The save button was not clicked.
+- **In the browser**, against the running production site and the fake local accounts: Casey’s Brands review tab shows Quinn Pending Goods with Approve and Reject only. There is no “Ask for more information” button. The Sellers tab still shows Approve, Ask for more information, and Reject for Riley Sample Shop. Both screens were checked at desktop width and at a 390-pixel-wide phone window.
 
-The seven route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 83 passing tests above were counted. Without the site running, 76 tests pass and 7 are skipped.
+The seven route checks are skipped if the website is not already running. Start it, then run `BASE_URL=http://127.0.0.1:3000 npm test` to include them. That is how the 84 passing app tests above were counted. Without the site running, 77 tests pass and 7 are skipped.
 
 ## How to run it on your computer
 
@@ -101,7 +102,11 @@ npm run typecheck
 npm run build
 npm start
 BASE_URL=http://127.0.0.1:3000 npm test
+npm ci --prefix contracts
+npm run test:contracts
 ```
+
+The contract tests do not deploy to Amoy. They run on a local Hardhat chain.
 
 ## How to use a free Supabase project on the internet
 
@@ -116,6 +121,7 @@ Do this only when you want the preview somewhere other than your own computer. S
    - `supabase/migrations/20251201180000_brands.sql`
    - `supabase/migrations/20251202120000_spk_wallet.sql`
    - `supabase/migrations/20251203120000_commission.sql`
+   - `supabase/migrations/20261229120000_brand_review_approve_reject.sql`
 3. Storage is created by the later files (private `listing-photos`, `giveaway-photos`, and `brand-logos` buckets, images only, 5 MB each).
 4. In Project Settings → API, copy the project URL and the **anon** key.
 5. On the computer or host that runs the website, create `.env.local` (or the host’s secret settings) using `.env.example`:
@@ -163,11 +169,11 @@ The anon key is meant to be public. It is safe only because the database rules (
 - A verified seller is an account whose role is seller. Approving an application is the only way the website grants that role. The local seed script still creates Ben as a seller directly, the same way it creates the administrator, because those accounts exist only on your computer. The old people-list control that could set any role is gone. An administrator can remove seller status, and that change is logged. This preview still allows only one application per person, so removing seller status does not open a new application.
 - A brand is a fourth role, separate from buyer, seller, and administrator. One account cannot be both a seller and a brand. Approving a brand application is the only way the website grants that role. The local seed script creates Morgan the same way it creates Ben, through the approval function, and only on this computer.
 - A buyer may send both a seller application and a brand application. Approving one succeeds only while the account is still a buyer, so the other application then stays pending and cannot be approved. An administrator account cannot be approved as a brand.
-- Brand applications follow the seller rules: one per person, a rejected application cannot be sent again, and the person can edit it only after an administrator asks for more information. Approval also requires a logo.
+- A brand application is one per person. A rejected application cannot be sent again. After it is sent, the applicant cannot edit the company name or website. A logo can still be added once if the pending application has none. An administrator can approve it, or reject it with a reason. Approval also requires a logo.
 - A removed brand’s public page stays up, without the verified badge, so old campaigns still have a home. The brand drops off the public brands list. Already published campaigns stay published, and the Sponsored by label stays. The person cannot publish another one.
 - A sponsored giveaway is an ordinary giveaway whose host is that verified brand. The database sets the sponsor link. A seller’s giveaway has no sponsor. The link cannot be changed after the giveaway is created.
 - The Sponsored by label is shown on the giveaway page, on giveaway cards, and in the other giveaway lists. It is not a switch the brand can turn off.
-- One application per person. A rejected application cannot be sent again. The person can edit and resubmit only when an administrator asked for more information.
+- One seller application per person. A rejected seller application cannot be sent again. The person can edit and resubmit a seller application only when an administrator asked for more information. Brand applications do not use that more-information step.
 - Contact information is one text box (an email, a phone number, or both). No identity documents are collected.
 - Categories are Electronics, Home, Fashion, Sports, Collectibles, and Other. Condition is New, Like new, Good, Fair, or Poor.
 - Photos are JPEG, PNG, WEBP, or GIF, up to 5 MB each, and up to 4 per listing. Save the listing first, then add photos. A seller can remove a photo while editing. They cannot delete the whole listing; they unpublish it.
@@ -218,6 +224,7 @@ This is not legal advice.
 
 - No lawyer has reviewed prize promotions, sweepstakes, auctions, or tokens. Do not run a real promotion, take real money, or offer a real prize with this preview.
 - The Spark balance in this preview is simulated test tokens. Do not describe it to anyone as a live coin, as cash, or as legally approved. The 10,000,000,000 cap is a test ceiling, pending final tokenomics approval.
+- Draft Spark contract code for Polygon Amoy testnet is in `contracts/`. It has not been deployed. It is not connected to the website wallet. `docs/TOKENOMICS.md` is a draft for testnet only, not legal or financial approval, and it has no cash value.
 - Seller approval here is a person reading test text. It is not a background check and it does not verify a real business.
 - The service role key bypasses normal database rules. Treat it like a password to the whole database.
 - Administrators cannot edit or delete the activity log through the app. Database triggers also reject updates and deletes while those triggers are on, including for the database owner. Someone with full access to the Supabase project can still turn triggers off. Limit who has that access. The hash check shows if a row was changed anyway. The simulated SPK ledger has the same kind of lock: rows can be added, and triggers reject edits and deletes while they stay on.
@@ -238,7 +245,9 @@ This is not legal advice.
 - `lib/supabase/` — the connection to Supabase. The browser never receives the service role key.
 - `lib/draw-algorithm.mjs` — the same draw arithmetic the database uses, so a check can recompute the winners
 - `lib/money.ts` — turns simulated cents into a dollar amount for the page
-- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, auction locks, brand rules, the simulated SPK ledger, and the seller commission rules
+- `supabase/migrations/` — the database tables, role rules, activity log, photo storage, giveaway locks, auction locks, brand rules, the simulated SPK ledger, the seller commission rules, and the brand-review approve-or-reject change
+- `contracts/` — draft Spark ERC-20 and vesting contracts for Polygon Amoy testnet only. Separate from the website. Not deployed in this change
+- `docs/TOKENOMICS.md` — draft testnet allocation. Not legal or financial approval
 - `scripts/seed.mjs` — fake local accounts, one pending seller application, one pending brand application, sample listings, three sample auctions, two sample giveaways, two sponsored giveaways, and the simulated SPK those samples earn
 - `scripts/verify-draw.mjs` — recomputes a draw from a revealed seed and the entry ids
 - `tests/` — automated checks for sign-in, database rules, listings, photos, giveaways, auctions, brands, and the public pages

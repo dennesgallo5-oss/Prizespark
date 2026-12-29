@@ -34,7 +34,7 @@ async function BrandApplyScreen() {
   }
 
   const application = await getBrandApplicationForUser(session.userId);
-  const canEdit = !application || application.status === "more_info";
+  const canEdit = !application;
   const needsLogo = application?.status === "pending" && !application.logo_path;
   const logoUrl = application?.logo_path ? await signBrandLogo(application.logo_path) : null;
 
@@ -88,11 +88,9 @@ async function BrandApplyScreen() {
 
       {canEdit ? (
         <section className="mt-6 rounded-3xl border border-white/10 bg-navy-900 p-6">
-          <h2 className="text-lg font-semibold text-paper">
-            {application ? "Update your application" : "Your company"}
-          </h2>
+          <h2 className="text-lg font-semibold text-paper">Your company</h2>
           <div className="mt-4">
-            <BrandApplicationForm application={application ?? undefined} />
+            <BrandApplicationForm />
           </div>
         </section>
       ) : null}
@@ -123,16 +121,13 @@ async function BrandApplyScreen() {
 
 function statusCopy(status: string): string {
   if (status === "pending") {
-    return "Your application is waiting for review. You cannot edit it until an administrator asks for more information.";
+    return "Your application is waiting for review. You cannot edit it after you send it.";
   }
   if (status === "approved") {
     return "You are a verified brand. Sponsored giveaways you host show your name and logo.";
   }
   if (status === "rejected") {
     return "This application was rejected. You cannot send another one from this preview.";
-  }
-  if (status === "more_info") {
-    return "An administrator needs more information. Update the details below and resubmit.";
   }
   return "Your application status could not be read.";
 }

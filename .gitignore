@@ -37,6 +37,12 @@ yarn-error.log*
 .env.development
 .env.production
 !.env.example
+contracts/.env
+contracts/.env.local
+contracts/node_modules
+contracts/cache
+contracts/artifacts
+contracts/typechain-types
 
 # vercel
 .vercel

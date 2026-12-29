@@ -21,7 +21,7 @@ export function BrandDecisionForm({ applicationId }: { applicationId: string }) 
           name="reason"
           rows={3}
           className="w-full rounded-xl border border-white/15 bg-navy-950 px-3 py-2 text-paper placeholder:text-mist-dim"
-          placeholder="Required to reject or to ask for more information."
+          placeholder="Required to reject."
           aria-invalid={state?.fieldErrors?.reason ? true : undefined}
           aria-describedby={state?.fieldErrors?.reason ? `brand-reason-${applicationId}-error` : undefined}
         />
@@ -50,15 +50,6 @@ function DecisionButtons() {
         className="inline-flex h-11 items-center justify-center rounded-full bg-electric-500 px-5 text-sm font-semibold text-navy-950 hover:bg-electric-400 disabled:cursor-wait disabled:opacity-70"
       >
         {pending ? "Saving…" : "Approve"}
-      </button>
-      <button
-        type="submit"
-        name="decision"
-        value="more_info"
-        disabled={pending}
-        className="inline-flex h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm font-semibold text-paper hover:border-electric-400 disabled:cursor-wait disabled:opacity-70"
-      >
-        Ask for more information
       </button>
       <button
         type="submit"

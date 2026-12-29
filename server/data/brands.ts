@@ -2,7 +2,7 @@ import "server-only";
 
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { Brand, BrandApplication, BrandSponsorView } from "@/lib/types";
+import { isBrandApplicationStatus, type Brand, type BrandApplication, type BrandSponsorView } from "@/lib/types";
 
 const BRAND_COLUMNS =
   "id, user_id, application_id, company_name, website, logo_path, logo_content_type, status, created_at, updated_at, removed_at";
@@ -40,7 +40,7 @@ function asBrand(row: Brand): Brand | null {
 }
 
 function asApplication(row: BrandApplication): BrandApplication | null {
-  if (!["pending", "approved", "rejected", "more_info"].includes(row.status)) {
+  if (!isBrandApplicationStatus(row.status)) {
     return null;
   }
   return row;

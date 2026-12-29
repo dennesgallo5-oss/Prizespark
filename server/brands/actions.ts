@@ -47,8 +47,11 @@ function friendlyBrandError(message: string): string {
   if (lower.includes("application not found")) {
     return "That application could not be found.";
   }
-  if (lower.includes("more information was requested")) {
-    return "You can update this application only after an administrator asks for more information.";
+  if (lower.includes("cannot be edited") || lower.includes("more information was requested")) {
+    return "A submitted brand application cannot be edited.";
+  }
+  if (lower.includes("logo can be added only")) {
+    return "A logo can be added only while the application is waiting for review and has no logo yet.";
   }
   if (lower.includes("already") || lower.includes("duplicate") || lower.includes("unique")) {
     return "You already have a brand application.";
@@ -195,27 +198,6 @@ export async function saveBrandApplication(
           error: `${logoError} The application is saved. Choose the logo again below.`,
         };
       }
-    } else if (existing.data.status === "more_info") {
-      if (logo.file) {
-        const logoError = await storeLogo(existing.data.id, session.userId, logo.file);
-        if (logoError) {
-          return { error: logoError };
-        }
-      } else if (!existing.data.logo_path) {
-        return { fieldErrors: { logo: "Choose a logo. JPEG, PNG, WEBP, or GIF, up to 5 MB." } };
-      }
-      const updated = await supabase
-        .from("brand_applications")
-        .update({
-          company_name: companyName,
-          website,
-          status: "pending",
-        })
-        .eq("id", existing.data.id)
-        .eq("user_id", session.userId);
-      if (updated.error) {
-        return { error: friendlyBrandError(updated.error.message) };
-      }
     } else if (existing.data.status === "pending" && !existing.data.logo_path && logo.file) {
       const logoError = await storeLogo(existing.data.id, session.userId, logo.file);
       if (logoError) {
@@ -243,11 +225,11 @@ export async function decideBrandApplication(
   const decision = readString(formData.get("decision"));
   const reason = readString(formData.get("reason"));
 
-  if (!isUuid(applicationId) || !["approved", "rejected", "more_info"].includes(decision)) {
-    return { error: "Choose approve, reject, or ask for more information." };
+  if (!isUuid(applicationId) || !["approved", "rejected"].includes(decision)) {
+    return { error: "Choose approve or reject." };
   }
 
-  if (decision !== "approved") {
+  if (decision === "rejected") {
     const reasonError = validateDecisionReason(reason);
     if (reasonError) {
       return { fieldErrors: { reason: reasonError } };
@@ -285,10 +267,7 @@ export async function decideBrandApplication(
   if (decision === "approved") {
     return { message: "Brand approved. That account can now publish sponsored giveaways." };
   }
-  if (decision === "rejected") {
-    return { message: "Brand application rejected." };
-  }
-  return { message: "More information requested." };
+  return { message: "Brand application rejected." };
 }
 
 export async function removeBrandStatus(

@@ -41,6 +41,7 @@ async function AdminRewards() {
       <div className="mt-4">
         <SimulatedSpkNotice supply />
       </div>
+      <TestContractNote />
 
       <section className="mt-8 rounded-3xl border border-white/10 bg-navy-900 p-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-mist-dim">Issued</p>
@@ -128,5 +129,19 @@ async function AdminRewards() {
         </div>
       </section>
     </div>
+  );
+}
+
+function TestContractNote() {
+  const address = process.env.NEXT_PUBLIC_SPK_TEST_CONTRACT_ADDRESS?.trim();
+  if (!address) {
+    return null;
+  }
+
+  return (
+    <p className="mt-4 rounded-xl border border-white/10 bg-navy-900 px-4 py-3 text-sm text-mist">
+      Amoy test contract (read only, not connected to this simulated ledger, no cash value):{" "}
+      <span className="break-all font-mono text-paper">{address}</span>
+    </p>
   );
 }
